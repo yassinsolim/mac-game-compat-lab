@@ -1,0 +1,122 @@
+{
+  "variant": "quake-d3d11-dxvk-moltenvk",
+  "verdict": "fallback",
+  "state": "ran",
+  "exit": 1,
+  "game": "Quake (2021 rerelease)",
+  "engine": "KEX",
+  "api": "d3d11",
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "moltenvk-1.4.0",
+  "window": {
+    "title": "Quake- Version Date: Sep  5 2026 (Vulkan)",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 10.2,
+  "ready_after_s": 19.5,
+  "frames": {
+    "seconds": 19.5,
+    "presented": 1052,
+    "fps": 53.9,
+    "frame_ms": 18.55,
+    "fps_low": 48.3,
+    "gpu_ms_p50": 1.07,
+    "gpu_ms_p95": 2.04
+  },
+  "image": {
+    "mean": 1.9,
+    "spread": 7.4,
+    "blank": false,
+    "grid": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      5,
+      7,
+      8,
+      21,
+      21
+    ]
+  },
+  "facts": [
+    "Failed to initialize d3d11 - Failed to create D3D11 device",
+    "kexRHI::Initialize: Falling back to vulkan...",
+    "Driver Version: 0.2.2208",
+    "Vulkan Initialized",
+    "Warning: (LogEOSOverlay) Failed to initialize overlay module: PATH_NOT_CONFIGURED",
+    "err:   Failed to initialize DXVK."
+  ],
+  "keys": [],
+  "in_front": 0.0,
+  "layer_messages": [
+    "info:    Skipping: Device does not support required feature 'shaderCullDistance'",
+    "warn:  DXVK-Sikarugir: No adapters found. Please check your device filter settings",
+    "warn:  and Vulkan drivers. A Vulkan 1.3 capable setup is required.",
+    "err:   Failed to initialize DXVK.",
+    "err:   D3D11CreateDevice: Failed to create a DXGI factory",
+    "[mvk-warn] VK_ERROR_FEATURE_NOT_PRESENT: Metal does not support buffer robustness."
+  ],
+  "windows": [
+    {
+      "title": "Quake- Version Date: Sep  5 2026",
+      "w": 1280,
+      "h": 752,
+      "at": 10.2
+    },
+    {
+      "title": "Quake- Version Date: Sep  5 2026 (Vulkan)",
+      "w": 1280,
+      "h": 752,
+      "at": 10.8
+    }
+  ],
+  "log_tail": [
+    "2026-12-04 03:56:00.854 wine[82512:83470477] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fccaa4a9a10 Enable HUD, ke='Command-F9', action: toggleEnabled:>, but is only supported for system",
+    "2026-12-04 03:56:00.855 wine[82512:83470479] [libMTLHud] Metric com.apple.hud-stat.frame-interval already exist",
+    "2026-12-04 03:56:00.855 wine[82512:83470479] [libMTLHud] Metric com.apple.hud-stat.present-delay already exist",
+    "2026-12-04 03:56:00.855 wine[82512:83470479] [libMTLHud] Metric com.apple.hud-stat.fps already exist",
+    "2026-12-04 03:56:00.855 wine[82512:83470479] [libMTLHud] Metric com.apple.hud-stat.logical-fps already exist",
+    "2026-12-04 03:56:00.855 wine[82512:83470479] [libMTLHud] Metric com.apple.hud-stat.logical-frame-interval already exist",
+    "2026-12-04 03:56:00.855 wine[82512:83470477] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fccbfff9b50 Enable Logging, ke='Command-F8', action: toggleLoggingEnabled:>, but is only supported",
+    "2026-12-04 03:56:00.856 wine[82512:83470477] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fccaa4ae6c0 Reset Metrics, ke='Command-F11', action: resetMetrics:>, but is only supported for sys",
+    "2026-12-04 03:56:00.856 wine[82512:83470477] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fccaa4ac360 Show Configuration Panel, ke='Command-F12', action: showConfigurationPanel:>, but is o",
+    "2026-12-04 03:56:00.856 wine[82512:83470477] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fccaa4ae9f0 Copy HUD Configuration, action: copyConfig:>, but is only supported for system-provide"
+  ],
+  "game_log_tail": [
+    "03:55:58: Nav Manager: Loading 78 Nav Traversals",
+    "03:55:58: Nav Manager: Using Nav Heuristic of 0.8",
+    "03:55:58: Nav Manager: Loading 18 Nav Edicts",
+    "03:55:58: Nav Manager: Processing Nav Edicts...",
+    "03:55:58: Route Manager: Couldn't Open Route File 'bots/navigation/e1m1.route' For Map e1m1!",
+    "03:55:58: ",
+    "=====================================",
+    "03:55:58: The Slipgate Complex",
+    "03:55:58: R_NewMap: Initializing render data for level...",
+    "03:55"
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "variant": "mortalshell-d3d12-vkd3d",
+  "verdict": "fail",
+  "state": "dialog",
+  "exit": 1,
+  "game": "Mortal Shell",
+  "engine": "Unreal 4.25",
+  "api": "d3d12",
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-20261102",
+  "window": null,
+  "window_after_s": null,
+  "ready_after_s": null,
+  "play_after_s": null,
+  "frames": null,
+  "image": {
+    "mean": 192.0,
+    "spread": 75.3,
+    "blank": false,
+    "grid": [
+      134,
+      133,
+      133,
+      135,
+      132,
+      132,
+      131,
+      132,
+      201,
+      205,
+      192,
+      200,
+      204,
+      199,
+      199,
+      199,
+      192,
+      198,
+      195,
+      201,
+      197,
+      195,
+      203,
+      194,
+      245,
+      244,
+      245,
+      245,
+      239,
+      231,
+      238,
+      245
+    ]
+  },
+  "screen_text": [
+    "Error",
+    "Out of video memory trying to allocate a rendering",
+    "resource. Make sure your video card has the minimum",
+    "required memory, try lowering the resolution andjor",
+    "dlosing other applications that are running. Exiting...",
+    "OK"
+  ],
+  "facts": [],
+  "keys": [],
+  "in_front": null,
+  "waiting_for": "Set the game language",
+  "layer_messages": [],
+  "windows": [
+    {
+      "title": "Error",
+      "w": 0,
+      "h": 0,
+      "at": 30.2
+    },
+    {
+      "title": "Error",
+      "w": 288,
+      "h": 134,
+      "at": 30.8
+    }
+  ],
+  "log_tail": [
+    "002c:err:winediag:getaddrinfo Failed to resolve your host name IP",
+    "0024:err:kerberos:kerberos_LsaApInitializePackage no Kerberos support, expect problems",
+    "0024:err:winediag:wined3d_adapter_create Using the Vulkan renderer for d3d10/11 applications.",
+    "0024:err:winediag:wined3d_adapter_create Using the Vulkan renderer for d3d10/11 applications."
+  ],
+  "game_log_tail": [
+    "[/Script/Engine.GameUserSettings]",
+    "bUseVSync=False",
+    "ResolutionSizeX=1280",
+    "ResolutionSizeY=720",
+    "LastUserConfirmedResolutionSizeX=1280",
+    "LastUserConfirmedResolutionSizeY=720",
+    "FullscreenMode=2",
+    "LastConfirmedFullscreenMode=2",
+    "PreferredFullscreenMode=2"
+  ]
+}

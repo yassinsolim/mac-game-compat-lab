@@ -1,0 +1,24 @@
+{
+  "variant": "sikarugir-opengl",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "none",
+  "requested_driver": "opengl3",
+  "probe": {
+    "adapter": "Apple M5",
+    "adapter_vendor": "Apple",
+    "api_version": "4.1 Metal - 90.5",
+    "driver": "opengl3",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 6.419,
+    "mean_ms": 3.818,
+    "method": "gl_compatibility",
+    "os": "Windows",
+    "p50_ms": 3.496,
+    "p95_ms": 5.522,
+    "width": 1280
+  }
+}

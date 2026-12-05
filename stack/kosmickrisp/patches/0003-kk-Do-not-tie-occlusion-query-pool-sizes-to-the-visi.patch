@@ -1,0 +1,573 @@
+From 0f69176860114ddee0f3e58ce78236c8a27b6a64 Mon Sep 17 00:00:00 2001
+From: Yassin Soliman <108886216+yassinsolim@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 11:08:50 -0600
+Subject: [PATCH 3/3] kk: Do not tie occlusion query pool sizes to the
+ visibility buffer
+
+Every occlusion query of every pool owned a slot of the one visibility
+buffer the device has, for the lifetime of the pool. The buffer holds
+32768 results, so all pools together could not hold more queries than
+that and vkCreateQueryPool failed once the slots ran out.
+
+D3D12 applications create large and mostly idle query heaps. Unreal
+Engine 4 creates one heap of 65536 occlusion queries, Unreal Engine 5
+keeps a heap of 8192 per command list. Both failed to start.
+
+Give occlusion pools their own storage, like timestamp pools, and only
+borrow a visibility buffer slot while a query is counted:
+
+- vkCmdBeginQuery takes a slot and points the encoder at it.
+- When the render encoder ends, the counts of the queries that were
+  active in it are copied from the visibility buffer to the pool, before
+  the writes that make the queries available.
+- The command buffer returns its slots when it is reset or destroyed,
+  which is when it can no longer execute.
+
+The limit becomes 32768 occlusion queries across the command buffers
+that are recorded and not reset yet. Past that, a query is not counted
+and reports one sample, because treating a hidden object as visible only
+costs time while the opposite breaks rendering.
+
+The GPU reset and copy helpers no longer need the per pool index
+indirection for occlusion queries. Removing the now unused oq_index
+argument from libkk is left for a follow up.
+---
+ src/kosmickrisp/vulkan/kk_cmd_buffer.c |  73 ++++++++++
+ src/kosmickrisp/vulkan/kk_cmd_buffer.h |  18 +++
+ src/kosmickrisp/vulkan/kk_query_pool.c | 182 ++++++++++---------------
+ src/kosmickrisp/vulkan/kk_query_pool.h |  12 +-
+ 4 files changed, 167 insertions(+), 118 deletions(-)
+
+diff --git a/src/kosmickrisp/vulkan/kk_cmd_buffer.c b/src/kosmickrisp/vulkan/kk_cmd_buffer.c
+index 6c313ca..36b2b9d 100644
+--- a/src/kosmickrisp/vulkan/kk_cmd_buffer.c
++++ b/src/kosmickrisp/vulkan/kk_cmd_buffer.c
+@@ -58,6 +58,15 @@ kk_cmd_release_resources(struct kk_device *dev, struct kk_cmd_buffer *cmd)
+    util_dynarray_clear(&cmd->post_render_writes);
+    util_dynarray_clear(&cmd->ts_resolves);
+    util_dynarray_clear(&cmd->ts_stage_map);
++
++   /* Hand back the visibility buffer slots. In reverse, so that the table's
++    * free stack gives them out in ascending order again and consecutive
++    * queries keep landing next to each other. */
++   util_dynarray_foreach_reverse(&cmd->oq_slots, uint32_t, slot) {
++      kk_query_table_remove(dev, &dev->occlusion_queries, *slot);
++   }
++   util_dynarray_clear(&cmd->oq_slots);
++   util_dynarray_clear(&cmd->oq_active);
+ }
+ 
+ /* Ends Metal command buffer recording and returns allocator to pool for reuse */
+@@ -125,6 +134,8 @@ kk_destroy_cmd_buffer(struct vk_command_buffer *vk_cmd_buffer)
+    util_dynarray_fini(&cmd->post_render_writes);
+    util_dynarray_fini(&cmd->ts_resolves);
+    util_dynarray_fini(&cmd->ts_stage_map);
++   util_dynarray_fini(&cmd->oq_active);
++   util_dynarray_fini(&cmd->oq_slots);
+ 
+    vk_free(&pool->vk.alloc, cmd);
+ }
+@@ -156,6 +167,8 @@ kk_create_cmd_buffer(struct vk_command_pool *vk_pool,
+ 
+    cmd->ts_resolves = UTIL_DYNARRAY_INIT;
+    cmd->ts_stage_map = UTIL_DYNARRAY_INIT;
++   cmd->oq_active = UTIL_DYNARRAY_INIT;
++   cmd->oq_slots = UTIL_DYNARRAY_INIT;
+    cmd->post_render_writes = UTIL_DYNARRAY_INIT;
+ 
+    {
+@@ -560,6 +573,63 @@ flush_post_render_writes(struct kk_cmd_buffer *cmd)
+    util_dynarray_clear(&cmd->post_render_writes);
+ }
+ 
++/* Copies the counts of the occlusion queries that were active in the render
++ * encoder that just ended from the device visibility buffer to their pools. */
++static void
++flush_occlusion_queries(struct kk_cmd_buffer *cmd)
++{
++   struct kk_device *dev = kk_cmd_buffer_device(cmd);
++   assert(cmd->metal.render == NULL);
++
++   const uint32_t count =
++      util_dynarray_num_elements(&cmd->oq_active, struct kk_oq_use);
++   if (count == 0)
++      return;
++
++   cmd->barrier.pending.after |=
++      MTL_STAGES_ALL_RENDER_ENCODER & kk_enabled_stages(dev);
++   cmd->barrier.pending.before |= MTL_STAGE_DISPATCH;
++
++   struct kk_oq_use *uses = util_dynarray_begin(&cmd->oq_active);
++   uint32_t kept = 0;
++   for (uint32_t i = 0; i < count;) {
++      if (uses[i].unbacked) {
++         uses[kept++] = uses[i++];
++         continue;
++      }
++
++      /* Queries begun back to back usually sit next to each other in both the
++       * visibility buffer and the pool, so they can share one dispatch. */
++      uint32_t n = 1;
++      while (i + n < count && !uses[i + n].unbacked &&
++             uses[i + n].slot == uses[i].slot + n &&
++             uses[i + n].dst_addr == uses[i].dst_addr + n * sizeof(uint64_t))
++         n++;
++
++      /* With no availability array every slot counts as available, which
++       * turns this into a plain copy of n 64-bit values. */
++      struct libkk_copy_queries_args args = {
++         .availability = 0u,
++         .results = dev->occlusion_queries.bo->gpu,
++         .oq_index = 0u,
++         .dst_addr = uses[i].dst_addr,
++         .dst_stride = sizeof(uint64_t),
++         .first_query = uses[i].slot,
++         .flags = VK_QUERY_RESULT_64_BIT,
++         .reports_per_query = 1,
++      };
++      libkk_copy_queries_struct(cmd, kk_grid_1d(n), false, args);
++
++      /* A query that is still active keeps counting in the next encoder. */
++      for (uint32_t j = i; j < i + n; j++) {
++         if (!uses[j].ended)
++            uses[kept++] = uses[j];
++      }
++      i += n;
++   }
++   util_dynarray_resize(&cmd->oq_active, struct kk_oq_use, kept);
++}
++
+ void
+ cs_end(struct kk_cmd_buffer *cmd)
+ {
+@@ -572,6 +642,9 @@ cs_end(struct kk_cmd_buffer *cmd)
+ 
+       /* The stage map is only valid for the current render encoder */
+       util_dynarray_clear(&cmd->ts_stage_map);
++      /* Counts go first: the post render writes are what make a query
++       * available, and it must not become available with a stale count. */
++      flush_occlusion_queries(cmd);
+       flush_post_render_writes(cmd);
+    }
+ 
+diff --git a/src/kosmickrisp/vulkan/kk_cmd_buffer.h b/src/kosmickrisp/vulkan/kk_cmd_buffer.h
+index 514ed85..c02e7a4 100644
+--- a/src/kosmickrisp/vulkan/kk_cmd_buffer.h
++++ b/src/kosmickrisp/vulkan/kk_cmd_buffer.h
+@@ -234,6 +234,18 @@ struct kk_ts_stage_entry {
+    uint32_t index;
+ };
+ 
++/* An occlusion query counted by this command buffer. Metal counts into a slot
++ * of the device visibility buffer. Once the render encoder ends, the count is
++ * copied to the report of the query in its pool BO. */
++struct kk_oq_use {
++   uint64_t dst_addr;
++   uint32_t slot;
++   /* vkCmdEndQuery was called, so this is dropped after the next copy. */
++   bool ended;
++   /* The device ran out of slots: nothing is counted for this query. */
++   bool unbacked;
++};
++
+ struct kk_cmd_buffer {
+    struct vk_command_buffer vk;
+ 
+@@ -248,6 +260,12 @@ struct kk_cmd_buffer {
+    /* Timestamps already sampled by the current render encoder. (struct
+     * kk_ts_stage_entry). */
+    struct util_dynarray ts_stage_map;
++   /* Occlusion queries whose count still has to be copied to their pool
++    * (struct kk_oq_use). */
++   struct util_dynarray oq_active;
++   /* Visibility buffer slots this command buffer holds until it is reset
++    * (uint32_t). */
++   struct util_dynarray oq_slots;
+    /* Deferred writes due to being mid render encoder */
+    struct util_dynarray post_render_writes;
+ 
+diff --git a/src/kosmickrisp/vulkan/kk_query_pool.c b/src/kosmickrisp/vulkan/kk_query_pool.c
+index 02c385b..91f1364 100644
+--- a/src/kosmickrisp/vulkan/kk_query_pool.c
++++ b/src/kosmickrisp/vulkan/kk_query_pool.c
+@@ -25,12 +25,6 @@ struct kk_query_report {
+    uint64_t value;
+ };
+ 
+-uint16_t *
+-kk_pool_index_ptr(const struct kk_query_pool *pool)
+-{
+-   return (uint16_t *)((uint8_t *)pool->bo->cpu + pool->index_start);
+-}
+-
+ static uint32_t
+ kk_reports_per_query(struct kk_query_pool *pool)
+ {
+@@ -79,15 +73,9 @@ kk_ts_heap(const struct kk_query_pool *pool, uint32_t query,
+ }
+ 
+ static uint64_t
+-kk_query_report_addr(struct kk_device *dev, struct kk_query_pool *pool,
+-                     uint32_t query)
++kk_query_report_addr(struct kk_query_pool *pool, uint32_t query)
+ {
+-   struct kk_bo *bo =
+-      kk_pool_is_oq(pool) ? dev->occlusion_queries.bo : pool->bo;
+-
+-   uint32_t index =
+-      kk_pool_is_ts(pool) ? query : kk_pool_index_ptr(pool)[query];
+-   return bo->gpu + pool->query_start + (index * sizeof(uint64_t));
++   return pool->bo->gpu + kk_query_offset(pool, query);
+ }
+ 
+ static uint64_t
+@@ -98,27 +86,19 @@ kk_query_available_addr(struct kk_query_pool *pool, uint32_t query)
+ }
+ 
+ static struct kk_query_report *
+-kk_query_report_map(struct kk_device *dev, struct kk_query_pool *pool,
+-                    uint32_t query)
++kk_query_report_map(struct kk_query_pool *pool, uint32_t query)
+ {
+-   struct kk_bo *bo =
+-      kk_pool_is_oq(pool) ? dev->occlusion_queries.bo : pool->bo;
+-
+-   uint64_t *queries = (uint64_t *)(bo->cpu + pool->query_start);
+-   uint32_t index =
+-      kk_pool_is_ts(pool) ? query : kk_pool_index_ptr(pool)[query];
+-
+-   return (struct kk_query_report *)&queries[index];
++   return (struct kk_query_report *)((uint8_t *)pool->bo->cpu +
++                                     kk_query_offset(pool, query));
+ }
+ 
+ static void
+-host_zero_queries(struct kk_device *dev, struct kk_query_pool *pool,
+-                  uint32_t first_index, uint32_t num_queries,
+-                  bool set_available)
++host_zero_queries(struct kk_query_pool *pool, uint32_t first_index,
++                  uint32_t num_queries, bool set_available)
+ {
+    for (uint32_t i = 0; i < num_queries; i++) {
+       struct kk_query_report *reports =
+-         kk_query_report_map(dev, pool, first_index + i);
++         kk_query_report_map(pool, first_index + i);
+ 
+       /* Timestamp pools have no availability word: an unavailable query is
+        * the sentinel sitting in the report, which the resolve overwrites. */
+@@ -155,30 +135,18 @@ kk_CreateQueryPool(VkDevice device, const VkQueryPoolCreateInfo *pCreateInfo,
+     * than 0 */
+    assert(pool->vk.query_count > 0);
+ 
+-   /* We place the availability, then index, and then data (if in this buffer).
+-    * Timestamp pools carry availability in the report itself, so they need no
+-    * availability array. */
++   /* We place the availability first and then the reports. Timestamp pools
++    * carry availability in the report itself, so they need no availability
++    * array. */
+    uint32_t availability_size = 0;
+-   uint32_t index_size = 0;
+-   if (!kk_pool_is_ts(pool)) {
++   if (!kk_pool_is_ts(pool))
+       availability_size = pool->vk.query_count * sizeof(uint32_t);
+-      index_size = sizeof(uint16_t) * pool->vk.query_count;
+-   }
+-
+-   pool->index_start = align(availability_size, sizeof(struct kk_query_report));
+-   uint32_t bo_size =
+-      align(pool->index_start + index_size, sizeof(struct kk_query_report));
+ 
+    uint32_t reports_per_query = kk_reports_per_query(pool);
+    pool->query_stride = reports_per_query * sizeof(struct kk_query_report);
+-
+-   /* For occlusion queries, results come from the global visibility buffer */
+-   if (kk_pool_is_oq(pool)) {
+-      pool->query_start = 0;
+-   } else {
+-      pool->query_start = bo_size;
+-      bo_size += pool->query_stride * pool->vk.query_count;
+-   }
++   pool->query_start = align(availability_size, sizeof(struct kk_query_report));
++   uint32_t bo_size =
++      pool->query_start + pool->query_stride * pool->vk.query_count;
+ 
+    result = kk_alloc_bo(dev, &dev->vk.base, bo_size, 8, &pool->bo);
+    if (result != VK_SUCCESS) {
+@@ -186,26 +154,7 @@ kk_CreateQueryPool(VkDevice device, const VkQueryPoolCreateInfo *pCreateInfo,
+       return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
+    }
+ 
+-   if (kk_pool_is_oq(pool)) {
+-      uint16_t *remap_index = kk_pool_index_ptr(pool);
+-
+-      for (unsigned i = 0; i < pool->vk.query_count; ++i) {
+-         uint64_t zero = 0;
+-         unsigned index;
+-
+-         VkResult result =
+-            kk_query_table_add(dev, &dev->occlusion_queries, zero, &index);
+-
+-         if (result != VK_SUCCESS) {
+-            kk_DestroyQueryPool(device, kk_query_pool_to_handle(pool),
+-                                pAllocator);
+-            return vk_error(dev, VK_ERROR_OUT_OF_DEVICE_MEMORY);
+-         }
+-
+-         /* We increment as we go so we can clean up properly if we run out */
+-         remap_index[pool->oq.queries++] = index;
+-      }
+-   } else if (kk_pool_is_ts(pool)) {
++   if (kk_pool_is_ts(pool)) {
+       if (!pdev->settings.gpu_capture_enabled) {
+          /* Timestamps are sampled into Metal counter heaps (one entry per
+           * query) and resolved into `bo` after the GPU writes them. A heap
+@@ -244,7 +193,7 @@ kk_CreateQueryPool(VkDevice device, const VkQueryPoolCreateInfo *pCreateInfo,
+    }
+ 
+    if (pCreateInfo->flags & VK_QUERY_POOL_CREATE_RESET_BIT_KHR)
+-      host_zero_queries(dev, pool, 0, pool->vk.query_count, false);
++      host_zero_queries(pool, 0, pool->vk.query_count, false);
+ 
+    *pQueryPool = kk_query_pool_to_handle(pool);
+ 
+@@ -261,12 +210,7 @@ kk_DestroyQueryPool(VkDevice device, VkQueryPool queryPool,
+    if (!pool)
+       return;
+ 
+-   if (kk_pool_is_oq(pool)) {
+-      uint16_t *remap_index = kk_pool_index_ptr(pool);
+-      for (unsigned i = 0; i < pool->oq.queries; ++i) {
+-         kk_query_table_remove(dev, &dev->occlusion_queries, remap_index[i]);
+-      }
+-   } else if (kk_pool_is_ts(pool)) {
++   if (kk_pool_is_ts(pool)) {
+       for (uint32_t i = 0; i < pool->ts.heap_count; i++)
+          mtl_release(pool->ts.heaps[i]);
+       vk_free2(&dev->vk.alloc, pAllocator, pool->ts.heaps);
+@@ -281,10 +225,9 @@ VKAPI_ATTR void VKAPI_CALL
+ kk_ResetQueryPool(VkDevice device, VkQueryPool queryPool, uint32_t firstQuery,
+                   uint32_t queryCount)
+ {
+-   VK_FROM_HANDLE(kk_device, dev, device);
+    VK_FROM_HANDLE(kk_query_pool, pool, queryPool);
+ 
+-   host_zero_queries(dev, pool, firstQuery, queryCount, false);
++   host_zero_queries(pool, firstQuery, queryCount, false);
+ }
+ 
+ static void
+@@ -292,14 +235,10 @@ emit_zero_queries(struct kk_cmd_buffer *cmd, struct kk_query_pool *pool,
+                   uint32_t first_index, uint32_t num_queries,
+                   bool set_available)
+ {
+-   struct kk_device *dev = kk_cmd_buffer_device(cmd);
+-   struct kk_bo *results_bo =
+-      kk_pool_is_oq(pool) ? dev->occlusion_queries.bo : pool->bo;
+-
+    struct libkk_reset_query_args info = {
+       .availability = kk_pool_is_ts(pool) ? 0u : pool->bo->gpu,
+-      .results = results_bo->gpu + pool->query_start,
+-      .oq_index = kk_pool_is_ts(pool) ? 0u : pool->bo->gpu + pool->index_start,
++      .results = pool->bo->gpu + pool->query_start,
++      .oq_index = 0u,
+ 
+       .first_query = first_index,
+       .reports_per_query = kk_reports_per_query(pool),
+@@ -326,13 +265,10 @@ kk_query_stages(struct kk_query_pool *pool)
+       stages |= MTL_STAGE_BLIT;
+ 
+    /* kk_cmd_write executions for query availability, timestamps or
+-    * CopyQueryResults. */
++    * CopyQueryResults. Occlusion counts also reach the pool BO through a
++    * dispatch, once the render encoder that produced them has ended. */
+    stages |= MTL_STAGE_DISPATCH;
+ 
+-   /* Occlusion queries */
+-   if (kk_pool_is_oq(pool))
+-      stages |= MTL_STAGE_FRAGMENT;
+-
+    return stages;
+ }
+ 
+@@ -461,7 +397,7 @@ kk_CmdWriteTimestamp2(VkCommandBuffer commandBuffer,
+    if (pdev->settings.gpu_capture_enabled) {
+       /* There is no counter heap because we are capturing. */
+       libkk_write_u32(cmd, kk_grid_1d(1), true,
+-                      kk_query_report_addr(dev, pool, query), 0u);
++                      kk_query_report_addr(pool, query), 0u);
+ 
+       return;
+    }
+@@ -504,7 +440,7 @@ kk_CmdWriteTimestamp2(VkCommandBuffer commandBuffer,
+        * report already holds, which leaves the query unavailable until the
+        * resolve lands. */
+       libkk_write_u32(cmd, kk_grid_1d(1), true,
+-                      kk_query_report_addr(dev, pool, query),
++                      kk_query_report_addr(pool, query),
+                       (uint32_t)LIBKK_QUERY_UNAVAILABLE);
+ 
+       mtl_compute_write_timestamp(cmd->metal.compute, heap, heap_index);
+@@ -516,7 +452,7 @@ kk_CmdWriteTimestamp2(VkCommandBuffer commandBuffer,
+       struct kk_ts_resolve resolve = {
+          .heap = heap,
+          .index = heap_index,
+-         .dst_addr = kk_query_report_addr(dev, pool, query + i),
++         .dst_addr = kk_query_report_addr(pool, query + i),
+       };
+       util_dynarray_append(&cmd->ts_resolves, resolve);
+    }
+@@ -528,12 +464,31 @@ kk_CmdBeginQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool,
+ {
+    VK_FROM_HANDLE(kk_cmd_buffer, cmd, commandBuffer);
+    VK_FROM_HANDLE(kk_query_pool, pool, queryPool);
+-   cmd->state.gfx.occlusion.mode = flags & VK_QUERY_CONTROL_PRECISE_BIT
+-                                      ? MTL_VISIBILITY_RESULT_MODE_COUNTING
+-                                      : MTL_VISIBILITY_RESULT_MODE_BOOLEAN;
++   struct kk_device *dev = kk_cmd_buffer_device(cmd);
++
++   /* Metal counts into the visibility buffer the render pass was created
++    * with, which is one buffer for the whole device and limited in size.
++    * Borrow a slot of it for as long as this command buffer may execute. The
++    * count is copied to the pool once the render encoder has ended, see
++    * flush_occlusion_queries(). This way a pool can hold more queries than the
++    * visibility buffer has slots. */
++   struct kk_oq_use use = {
++      .dst_addr = kk_query_report_addr(pool, query),
++   };
++   if (kk_query_table_add(dev, &dev->occlusion_queries, 0u, &use.slot) ==
++       VK_SUCCESS) {
++      util_dynarray_append(&cmd->oq_slots, use.slot);
++      cmd->state.gfx.occlusion.mode = flags & VK_QUERY_CONTROL_PRECISE_BIT
++                                         ? MTL_VISIBILITY_RESULT_MODE_COUNTING
++                                         : MTL_VISIBILITY_RESULT_MODE_BOOLEAN;
++      cmd->state.gfx.occlusion.index = use.slot;
++   } else {
++      /* Every slot is held by a command buffer that was not reset yet. */
++      use.unbacked = true;
++      cmd->state.gfx.occlusion.mode = MTL_VISIBILITY_RESULT_MODE_DISABLED;
++   }
+    cmd->state.gfx.dirty |= KK_DIRTY_OCCLUSION;
+-   uint16_t *remap_index = kk_pool_index_ptr(pool);
+-   cmd->state.gfx.occlusion.index = remap_index[query];
++   util_dynarray_append(&cmd->oq_active, use);
+ }
+ 
+ VKAPI_ATTR void VKAPI_CALL
+@@ -545,6 +500,24 @@ kk_CmdEndQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool,
+    cmd->state.gfx.occlusion.mode = MTL_VISIBILITY_RESULT_MODE_DISABLED;
+    cmd->state.gfx.dirty |= KK_DIRTY_OCCLUSION;
+ 
++   /* Only one occlusion query can be active, and it is the last one begun. */
++   struct kk_oq_use *use =
++      util_dynarray_top_ptr(&cmd->oq_active, struct kk_oq_use);
++   if (use->unbacked) {
++      /* Nothing was counted. Report one sample, since treating something
++       * hidden as visible only costs time, while the opposite breaks
++       * rendering. This writes the low half of the report, the reset has left
++       * the high half at zero. */
++      kk_cmd_write(cmd, (struct libkk_imm_write){use->dst_addr, 1u});
++      (void)util_dynarray_pop(&cmd->oq_active, struct kk_oq_use);
++   } else if (cmd->metal.render == NULL) {
++      /* Every render encoder this query was active in has ended, and its
++       * count was copied when it did. */
++      (void)util_dynarray_pop(&cmd->oq_active, struct kk_oq_use);
++   } else {
++      use->ended = true;
++   }
++
+    /* Make the query available. The Vulkan spec states:
+     * If queries are used while executing a render pass instance that has
+     * multiview enabled, the query uses N consecutive query indices in the
+@@ -565,13 +538,11 @@ kk_CmdEndQuery(VkCommandBuffer commandBuffer, VkQueryPool queryPool,
+ }
+ 
+ static bool
+-kk_query_is_available(struct kk_device *dev, struct kk_query_pool *pool,
+-                      uint32_t query)
++kk_query_is_available(struct kk_query_pool *pool, uint32_t query)
+ {
+    if (kk_pool_is_ts(pool)) {
+       /* The resolve of the sampled value is what makes the query available. */
+-      const struct kk_query_report *report =
+-         kk_query_report_map(dev, pool, query);
++      const struct kk_query_report *report = kk_query_report_map(pool, query);
+       return p_atomic_read((const uint64_t *)&report->value) !=
+              LIBKK_QUERY_UNAVAILABLE;
+    }
+@@ -589,7 +560,7 @@ kk_query_wait_for_available(struct kk_device *dev, struct kk_query_pool *pool,
+    uint64_t abs_timeout_ns = os_time_get_absolute_timeout(KK_QUERY_TIMEOUT);
+ 
+    while (os_time_get_nano() < abs_timeout_ns) {
+-      if (kk_query_is_available(dev, pool, query))
++      if (kk_query_is_available(pool, query))
+          return VK_SUCCESS;
+ 
+       VkResult status = vk_device_check_status(&dev->vk);
+@@ -629,7 +600,7 @@ kk_GetQueryPoolResults(VkDevice device, VkQueryPool queryPool,
+    for (uint32_t i = 0; i < queryCount; i++) {
+       const uint32_t query = firstQuery + i;
+ 
+-      bool available = kk_query_is_available(dev, pool, query);
++      bool available = kk_query_is_available(pool, query);
+ 
+       if (!available && (flags & VK_QUERY_RESULT_WAIT_BIT)) {
+          status = kk_query_wait_for_available(dev, pool, query);
+@@ -641,7 +612,7 @@ kk_GetQueryPoolResults(VkDevice device, VkQueryPool queryPool,
+ 
+       bool write_results = available || (flags & VK_QUERY_RESULT_PARTIAL_BIT);
+ 
+-      const struct kk_query_report *src = kk_query_report_map(dev, pool, query);
++      const struct kk_query_report *src = kk_query_report_map(pool, query);
+       assert(i * stride < dataSize);
+       void *dst = (char *)pData + i * stride;
+ 
+@@ -691,13 +662,10 @@ kk_CmdCopyQueryPoolResultsToMemoryKHR(
+          encoder, after_stages & MTL_STAGES_ALL_COMPUTE_ENCODER,
+          MTL_STAGE_DISPATCH, MTL_VISIBILITY_OPTION_RESOURCE_ALIAS);
+ 
+-   struct kk_bo *results_bo =
+-      kk_pool_is_oq(pool) ? dev->occlusion_queries.bo : pool->bo;
+-
+    struct libkk_copy_queries_args args = {
+       .availability = kk_pool_is_ts(pool) ? 0u : pool->bo->gpu,
+-      .results = results_bo->gpu + pool->query_start,
+-      .oq_index = kk_pool_is_ts(pool) ? 0u : pool->bo->gpu + pool->index_start,
++      .results = pool->bo->gpu + pool->query_start,
++      .oq_index = 0u,
+       .dst_addr = pDstRange->address,
+       .dst_stride = pDstRange->stride,
+       .first_query = firstQuery,
+diff --git a/src/kosmickrisp/vulkan/kk_query_pool.h b/src/kosmickrisp/vulkan/kk_query_pool.h
+index 455de5f..7bff0d9 100644
+--- a/src/kosmickrisp/vulkan/kk_query_pool.h
++++ b/src/kosmickrisp/vulkan/kk_query_pool.h
+@@ -24,28 +24,18 @@ struct kk_ts_state {
+    uint32_t heap_count;
+ };
+ 
+-struct kk_oq_state {
+-   unsigned queries;
+-};
+-
+ struct kk_query_pool {
+    struct vk_query_pool vk;
+ 
+    struct kk_bo *bo;
+ 
+-   uint32_t index_start;
+    uint32_t query_start;
+    uint32_t query_stride;
+ 
+-   union {
+-      struct kk_ts_state ts;
+-      struct kk_oq_state oq;
+-   };
++   struct kk_ts_state ts;
+ };
+ 
+ VK_DEFINE_NONDISP_HANDLE_CASTS(kk_query_pool, vk.base, VkQueryPool,
+                                VK_OBJECT_TYPE_QUERY_POOL)
+ 
+-uint16_t *kk_pool_index_ptr(const struct kk_query_pool *pool);
+-
+ #endif /* KK_QUERY_POOL_H */

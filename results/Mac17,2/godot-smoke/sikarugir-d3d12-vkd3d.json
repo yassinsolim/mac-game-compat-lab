@@ -1,0 +1,24 @@
+{
+  "variant": "sikarugir-d3d12-vkd3d",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-20261102-x86_64",
+  "requested_driver": "d3d12",
+  "probe": {
+    "adapter": "Apple M5",
+    "adapter_vendor": "Apple",
+    "api_version": "11_0",
+    "driver": "d3d12",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 5.488,
+    "mean_ms": 2.888,
+    "method": "forward_plus",
+    "os": "Windows",
+    "p50_ms": 2.653,
+    "p95_ms": 4.388,
+    "width": 1280
+  }
+}

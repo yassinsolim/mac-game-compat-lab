@@ -1,0 +1,83 @@
+{
+  "variant": "quake-d3d11-dxmt+front_finder",
+  "verdict": "pass",
+  "state": "ran",
+  "exit": 0,
+  "game": "Quake (2021 rerelease)",
+  "engine": "KEX",
+  "api": "d3d11",
+  "wine": "wine-sikarugir-11.0_1-dxmt-0.80",
+  "vulkan_driver": "none",
+  "window": {
+    "title": "Quake- Version Date: Sep  5 2026 (Direct X)",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 1.7,
+  "ready_after_s": 5.6,
+  "play_after_s": 5.6,
+  "frames": {
+    "seconds": 19.8,
+    "presented": 4629,
+    "fps": 233.5,
+    "frame_ms": 4.28,
+    "fps_low": 221.2,
+    "gpu_ms_p50": 1.36,
+    "gpu_ms_p95": 2.4
+  },
+  "image": {
+    "mean": 23.8,
+    "spread": 18.9,
+    "blank": false,
+    "grid": [
+      17,
+      11,
+      16,
+      20,
+      15,
+      17,
+      15,
+      20,
+      22,
+      12,
+      25,
+      15,
+      32,
+      45,
+      34,
+      14,
+      27,
+      12,
+      26,
+      17,
+      46,
+      51,
+      50,
+      17,
+      27,
+      9,
+      16,
+      9,
+      32,
+      48,
+      32,
+      11
+    ]
+  },
+  "screen_text": [
+    "25",
+    "100"
+  ],
+  "facts": [
+    "Adaptor Feature Level: Apple M5 (11_1)",
+    "DirectX 11 Initialized",
+    "Warning: (LogEOSOverlay) Failed to initialize overlay module: PATH_NOT_CONFIGURED"
+  ],
+  "keys": [],
+  "in_front": 0.0,
+  "machine": {
+    "lid_closed": false,
+    "thermal_pressure_max": 0,
+    "front_app": "Finder"
+  }
+}

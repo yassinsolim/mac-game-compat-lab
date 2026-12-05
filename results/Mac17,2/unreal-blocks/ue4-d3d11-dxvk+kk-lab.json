@@ -1,0 +1,32 @@
+{
+  "variant": "ue4-d3d11-dxvk+kk-lab",
+  "verdict": "pass",
+  "exit": 0,
+  "seconds": 66,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-lab-674c54fd+3patches",
+  "requested_rhi": "dx11",
+  "engine": "4.27.2-18319896+++UE4+Release-4.27",
+  "rhi": "D3D11",
+  "adapter": "Apple M5",
+  "feature_level": "11_0",
+  "engine_tier": null,
+  "shader_platform": "PCD3D_SM5",
+  "engine_initialized": true,
+  "frames": {
+    "recorded": 1200,
+    "measured": 600,
+    "FrameTime_p50_ms": 28.059,
+    "FrameTime_p95_ms": 50.868,
+    "FrameTime_max_ms": 180.596,
+    "GameThreadTime_p50_ms": 11.863,
+    "GameThreadTime_p95_ms": 28.227,
+    "GameThreadTime_max_ms": 162.613,
+    "RenderThreadTime_p50_ms": 27.726,
+    "RenderThreadTime_p95_ms": 48.585,
+    "RenderThreadTime_max_ms": 93.748,
+    "GPUTime_p50_ms": 28.5,
+    "GPUTime_p95_ms": 47.731,
+    "GPUTime_max_ms": 131.293
+  }
+}

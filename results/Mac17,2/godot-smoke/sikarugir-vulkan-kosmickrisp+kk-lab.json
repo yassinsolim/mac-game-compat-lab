@@ -1,0 +1,24 @@
+{
+  "variant": "sikarugir-vulkan-kosmickrisp+kk-lab",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-lab-674c54fd+3patches",
+  "requested_driver": "vulkan",
+  "probe": {
+    "adapter": "Apple M5",
+    "adapter_vendor": "Apple",
+    "api_version": "1.4.368",
+    "driver": "vulkan",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 116.26,
+    "mean_ms": 16.266,
+    "method": "forward_plus",
+    "os": "Windows",
+    "p50_ms": 9.925,
+    "p95_ms": 69.724,
+    "width": 1280
+  }
+}

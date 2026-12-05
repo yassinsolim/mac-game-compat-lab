@@ -1,0 +1,24 @@
+{
+  "variant": "native-metal",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "none",
+  "vulkan_driver": "none",
+  "requested_driver": "metal",
+  "probe": {
+    "adapter": "Apple M5 (Apple9)",
+    "adapter_vendor": "Apple",
+    "api_version": "3.2",
+    "driver": "metal",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 26.508,
+    "mean_ms": 5.221,
+    "method": "forward_plus",
+    "os": "macOS",
+    "p50_ms": 2.724,
+    "p95_ms": 14.448,
+    "width": 1280
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "variant": "inside-d3d11-dxmt",
+  "verdict": "pass",
+  "state": "ran",
+  "exit": 1,
+  "game": "INSIDE",
+  "engine": "Unity 5.6.6",
+  "api": "d3d11",
+  "wine": "wine-sikarugir-11.0_1-dxmt-0.80",
+  "vulkan_driver": "none",
+  "window": {
+    "title": "INSIDE",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 2.7,
+  "ready_after_s": 7.3,
+  "frames": {
+    "seconds": 22.2,
+    "presented": 2489,
+    "fps": 111.9,
+    "frame_ms": 8.94,
+    "fps_low": 48.4,
+    "gpu_ms_p50": 4.94,
+    "gpu_ms_p95": 6.0
+  },
+  "image": {
+    "mean": 15.9,
+    "spread": 5.0,
+    "blank": false,
+    "grid": [
+      13,
+      15,
+      16,
+      17,
+      20,
+      26,
+      25,
+      27,
+      11,
+      13,
+      14,
+      16,
+      18,
+      20,
+      17,
+      19,
+      10,
+      12,
+      13,
+      14,
+      16,
+      14,
+      11,
+      14,
+      20,
+      18,
+      15,
+      15,
+      15,
+      14,
+      12,
+      11
+    ]
+  },
+  "facts": [
+    "Forcing GfxDevice: Direct3D 11",
+    "Version:  Direct3D 11.0 [level 11.1]",
+    "Renderer: Apple M5 (ID=0x0)",
+    "VRAM:     9093 MB"
+  ],
+  "keys": [
+    {
+      "at": 14.1,
+      "key": "enter"
+    },
+    {
+      "at": 20.3,
+      "key": "enter"
+    },
+    {
+      "at": 26.5,
+      "key": "right"
+    }
+  ],
+  "in_front": 0.0
+}

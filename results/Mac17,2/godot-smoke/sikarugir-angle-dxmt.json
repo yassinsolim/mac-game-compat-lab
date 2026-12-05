@@ -1,0 +1,23 @@
+{
+  "variant": "sikarugir-angle-dxmt",
+  "verdict": "timeout",
+  "exit": 1,
+  "wine": "wine-sikarugir-11.0_1-dxmt-0.80",
+  "vulkan_driver": "none",
+  "requested_driver": "opengl3_angle",
+  "probe": null,
+  "log_tail": [
+    " Retrying with skip validation",
+    "C:\\fakepath:53:40: E5022: Loaded resource from \"texturesCube\" must be determinable at compile time.",
+    "C:\\fakepath:51:27: Expression for loaded resource within \"texturesCube\" cannot be resolved statically.",
+    "C:\\fakepath:53:40: E5022: Resource load sampler from \"samplersCube\" must be determinable at compile time.",
+    "C:\\fakepath:52:32: Expression for resource load sampler within \"samplersCube\" cannot be resolved statically.",
+    "Warning: D3D shader compilation failed with skip validation flags. (ps_5_0)",
+    " Retrying with skip optimization",
+    "C:\\fakepath:53:40: E5022: Loaded resource from \"texturesCube\" must be determinable at compile time.",
+    "C:\\fakepath:51:27: Expression for loaded resource within \"texturesCube\" cannot be resolved statically.",
+    "C:\\fakepath:53:40: E5022: Resource load sampler from \"samplersCube\" must be determinable at compile time.",
+    "C:\\fakepath:52:32: Expression for resource load sampler within \"samplersCube\" cannot be resolved statically.",
+    "Warning: D3D shader compilation failed with skip optimization flags. (ps_5_0)"
+  ]
+}

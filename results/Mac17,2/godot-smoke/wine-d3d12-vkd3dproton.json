@@ -1,0 +1,23 @@
+{
+  "variant": "wine-d3d12-vkd3dproton",
+  "verdict": "timeout",
+  "exit": 0,
+  "wine": "wine-devel-11.21",
+  "vulkan_driver": "kosmickrisp-20261102-x86_64",
+  "requested_driver": "d3d12",
+  "probe": null,
+  "log_tail": [
+    "   at: _initialize_device (drivers/d3d12/rendering_device_driver_d3d12.cpp:5736)",
+    "ERROR: Condition \"err != OK\" is true. Returning: ERR_CANT_CREATE",
+    "   at: initialize (drivers/d3d12/rendering_device_driver_d3d12.cpp:6099)",
+    "ERROR: Failed to initialize driver for device.",
+    "   at: initialize (servers/rendering/rendering_device.cpp:6715)",
+    "Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org",
+    "ERROR: D3D12CreateDevice failed with error 0x80070057.",
+    "   at: _initialize_device (drivers/d3d12/rendering_device_driver_d3d12.cpp:5736)",
+    "ERROR: Condition \"err != OK\" is true. Returning: ERR_CANT_CREATE",
+    "   at: initialize (drivers/d3d12/rendering_device_driver_d3d12.cpp:6099)",
+    "ERROR: Failed to initialize driver for device.",
+    "   at: initialize (servers/rendering/rendering_device.cpp:6715)"
+  ]
+}

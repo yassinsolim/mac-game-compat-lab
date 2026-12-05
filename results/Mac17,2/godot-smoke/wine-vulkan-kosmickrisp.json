@@ -1,0 +1,24 @@
+{
+  "variant": "wine-vulkan-kosmickrisp",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "wine-devel-11.21",
+  "vulkan_driver": "kosmickrisp-20261102-x86_64",
+  "requested_driver": "vulkan",
+  "probe": {
+    "adapter": "Apple M5",
+    "adapter_vendor": "Apple",
+    "api_version": "1.4.366",
+    "driver": "vulkan",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 9.345,
+    "mean_ms": 8.33,
+    "method": "forward_plus",
+    "os": "Windows",
+    "p50_ms": 8.084,
+    "p95_ms": 9.171,
+    "width": 1280
+  }
+}

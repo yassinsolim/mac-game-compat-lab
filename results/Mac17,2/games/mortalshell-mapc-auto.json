@@ -1,0 +1,176 @@
+{
+  "variant": "mortalshell-mapc-auto",
+  "verdict": "fail",
+  "state": "menu-stuck",
+  "exit": 3,
+  "game": "Mortal Shell",
+  "engine": "Unreal 4.25",
+  "api": "d3d11",
+  "wine": "mapc-engine-1.0.1",
+  "vulkan_driver": "moltenvk-mapc-1.0.1",
+  "window": {
+    "title": "Mortal Shell Crash Reporter",
+    "w": 750,
+    "h": 594
+  },
+  "window_after_s": 6.0,
+  "ready_after_s": 13.8,
+  "play_after_s": null,
+  "frames": {
+    "seconds": 107.3,
+    "presented": 3221,
+    "fps": 30.0,
+    "frame_ms": 33.32,
+    "fps_low": 28.7,
+    "gpu_ms_p50": 1.01,
+    "gpu_ms_p95": 1.32
+  },
+  "image": {
+    "mean": 17.6,
+    "spread": 29.2,
+    "blank": false,
+    "grid": [
+      34,
+      33,
+      33,
+      33,
+      33,
+      33,
+      34,
+      29,
+      14,
+      10,
+      11,
+      8,
+      6,
+      6,
+      7,
+      8,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      3,
+      0,
+      26,
+      26,
+      25,
+      26,
+      26,
+      26,
+      26,
+      26
+    ]
+  },
+  "screen_text": [
+    "x86_64",
+    "Rosetta",
+    "Mortal Shell has crashed",
+    "750x594",
+    "We are very sorry that this crash occurred. Our goalis to prevent crashes like this Metalon432. 54MB",
+    "down andfixthis crash by providing detailed information about what you were d Game Modee may reprodu",
+    "quickly.",
+    "FPS",
+    "GPU",
+    "Please provide detailed information about what you were doing when the crash",
+    "red",
+    "Interval",
+    "Frame",
+    "wwwimm.m",
+    "Crash reports comprise diagnostics files (click heretoview directory) and the following summary info",
+    "Loginld:<id>"
+  ],
+  "facts": [
+    "LastGPUBenchmarkResult=31.219187",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2",
+    "[MaPC] Launch 2026-12-04T20:56:17Z engine=1.0.1 wine=11.18 (Staging) environment=epic backend=dxvk"
+  ],
+  "keys": [
+    {
+      "at": 16.5,
+      "key": "space",
+      "on": "Set the game language"
+    },
+    {
+      "at": 19.1,
+      "key": "space",
+      "on": "Adjust the brightness"
+    },
+    {
+      "at": 21.8,
+      "key": "space",
+      "on": "Game Settings"
+    },
+    {
+      "at": 57.4,
+      "key": "space",
+      "on": "NEW GAME"
+    },
+    {
+      "at": 75.4,
+      "key": "space",
+      "on": "NEW GAME"
+    }
+  ],
+  "in_front": null,
+  "machine": {
+    "lid_closed": false,
+    "thermal_pressure_max": 2,
+    "front_app": null
+  },
+  "waiting_for": "Empty Save Slot",
+  "layer_messages": [
+    "warn:  D3D11CoreCreateDevice: Adapter is not a DXVK adapter",
+    "warn:  DXVK: No state cache file found",
+    "warn:  DXVK: Creating new state cache file",
+    "warn:  D3D11DXGIDevice::QueryInterface: Unknown interface query",
+    "warn:  a7aa6116-9c8d-4bba-9083-b4d816b71b78",
+    "warn:  ccffef16-7b69-468f-bce3-cd953369a39a",
+    "[mvk-error] VK_ERROR_DEVICE_LOST: Lost VkDevice after MTLCommandBuffer \"vkQueueSubmit MTLCommandBuffer on Queue 0-0\" execution failed (code 4): Ignored (for causing prior/excessive GPU errors) (00000004:kIOGPUCommandBufferCallbackErrorSubmi",
+    "err:   DxvkSubmissionQueue: Failed to sync fence: VK_ERROR_DEVICE_LOST",
+    "[mvk-error] VK_ERROR_DEVICE_LOST: Lost VkDevice after MTLCommandBuffer \"vkDeviceWaitIdle MTLCommandBuffer on Queue 0-0\" execution failed (code 4): Ignored (for causing prior/excessive GPU errors) (00000004:kIOGPUCommandBufferCallbackErrorSu",
+    "err:   DxvkDevice: waitForIdle: Operation failed",
+    "err:   DxvkSubmissionQueue: Command submission failed: VK_ERROR_DEVICE_LOST"
+  ],
+  "windows": [
+    {
+      "title": "Mortal Shell  ",
+      "w": 1280,
+      "h": 752,
+      "at": 6.0
+    },
+    {
+      "title": "Mortal Shell Crash Reporter",
+      "w": 750,
+      "h": 594,
+      "at": 144.3
+    }
+  ],
+  "log_tail": [
+    "2026-12-04 20:58:42.406 wine[82823:85478051] [libMTLHud] Metric com.apple.hud-stat.frame-interval already exist",
+    "2026-12-04 20:58:42.406 wine[82823:85478051] [libMTLHud] Metric com.apple.hud-stat.present-delay already exist",
+    "2026-12-04 20:58:42.406 wine[82823:85478051] [libMTLHud] Metric com.apple.hud-stat.fps already exist",
+    "2026-12-04 20:58:42.406 wine[82823:85478051] [libMTLHud] Metric com.apple.hud-stat.logical-fps already exist",
+    "2026-12-04 20:58:42.406 wine[82823:85478051] [libMTLHud] Metric com.apple.hud-stat.logical-frame-interval already exist",
+    "2026-12-04 20:58:42.406 wine[82823:85471598] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x600000ae1540 Enable HUD, ke='Command-F9', action: toggleEnabled:>, but is only supported for system",
+    "2026-12-04 20:58:42.406 wine[82823:85471598] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x600000aeaf80 Enable Logging, ke='Command-F8', action: toggleLoggingEnabled:>, but is only supported",
+    "2026-12-04 20:58:42.406 wine[82823:85471598] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x600000ae8960 Reset Metrics, ke='Command-F11', action: resetMetrics:>, but is only supported for sys",
+    "2026-12-04 20:58:42.406 wine[82823:85471598] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x600000ae85a0 Show Configuration Panel, ke='Command-F12', action: showConfigurationPanel:>, but is o",
+    "2026-12-04 20:58:42.406 wine[82823:85471598] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x600000ae8640 Copy HUD Configuration, action: copyConfig:>, but is only supported for system-provide"
+  ],
+  "game_log_tail": [
+    "LastGPUBenchmarkSteps=512.501404",
+    "LastGPUBenchmarkSteps=31.546953",
+    "LastGPUBenchmarkSteps=238.851837",
+    "LastGPUBenchmarkSteps=15923.012695",
+    "LastGPUBenchmarkSteps=1424.173828",
+    "[Internationalization]",
+    "Culture=en",
+    "[ScalabilityGroups]",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2"
+  ]
+}

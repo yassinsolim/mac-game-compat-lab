@@ -1,0 +1,41 @@
+From 29f2beaaf090b3ac7e5829d0c72a70da9d1f918c Mon Sep 17 00:00:00 2001
+From: Yassin Soliman <108886216+yassinsolim@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 11:08:50 -0600
+Subject: [PATCH 2/3] kk: Leave color slots with a depth/stencil format unused
+ in pipelines
+
+Metal validates the render pipeline descriptor and aborts the process
+when a color attachment has a depth/stencil pixel format:
+
+  failed assertion `Render Pipeline Descriptor Validation
+  pixelFormat, for color render target(1),
+  MTLPixelFormatDepth32Float_Stencil8 is not color renderable.
+
+That is not valid Vulkan either, but D3D12 translation layers do it.
+vkd3d maps DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS to
+VK_FORMAT_D32_SFLOAT_S8_UINT, and Unreal Engine 5.8 creates pipeline
+states with that format in a render target slot. Other drivers accept
+the pipeline, and the application is not expected to draw with it.
+
+Treat such a slot as unused instead of taking the process down.
+---
+ src/kosmickrisp/vulkan/kk_shader.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/kosmickrisp/vulkan/kk_shader.c b/src/kosmickrisp/vulkan/kk_shader.c
+index 5d47d73..c72671c 100644
+--- a/src/kosmickrisp/vulkan/kk_shader.c
++++ b/src/kosmickrisp/vulkan/kk_shader.c
+@@ -1448,6 +1448,12 @@ gather_graphics_pipeline_create_info(
+             continue;
+          }
+          VkFormat format = state->rp->color_attachment_formats[i];
++         /* Not valid Vulkan, but D3D12 translation layers hand us pipelines
++          * with a depth/stencil format in a color slot (for instance from
++          * DXGI_FORMAT_R32_FLOAT_X8X24_TYPELESS). Metal aborts the process
++          * when it validates such a descriptor, so leave the slot unused. */
++         if (vk_format_is_depth_or_stencil(format))
++            format = VK_FORMAT_UNDEFINED;
+          info->vs.rt_formats[logical_index] =
+             format == VK_FORMAT_UNDEFINED
+                ? MTL_PIXEL_FORMAT_INVALID

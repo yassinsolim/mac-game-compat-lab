@@ -1,0 +1,120 @@
+{
+  "variant": "metro2033-d3d11-dxvk",
+  "verdict": "fail",
+  "state": "ran",
+  "exit": 1,
+  "game": "Metro 2033 Redux",
+  "engine": "4A Engine",
+  "api": "d3d11",
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-20261102",
+  "window": {
+    "title": "Metro Redux",
+    "w": 1280,
+    "h": 732
+  },
+  "window_after_s": 8.5,
+  "ready_after_s": 18.8,
+  "play_after_s": 18.8,
+  "frames": null,
+  "image": {
+    "mean": 0.0,
+    "spread": 0.0,
+    "blank": true,
+    "grid": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "screen_text": [],
+  "facts": [],
+  "keys": [],
+  "in_front": 0.0,
+  "machine": {
+    "lid_closed": false,
+    "thermal_pressure_max": 0,
+    "front_app": "Finder"
+  },
+  "notes": "started online, signed in with the store account; the sign-in kept from an earlier run was put back first; ran inside a wine desktop window",
+  "layer_messages": [
+    "warn:  D3D11DeviceFeatures: External memory features not supported",
+    "warn:  DxgiAdapter::QueryInterface: Unknown interface query",
+    "warn:  f0db4c7f-fe5a-42a2-bd62-f2a6cf6fc83e",
+    "warn:  17399d75-964e-4c03-99f8-9d4fd196dd62"
+  ],
+  "windows": [
+    {
+      "title": "Metro Redux",
+      "w": 1280,
+      "h": 732,
+      "at": 8.5
+    },
+    {
+      "title": "C:\\windows\\system32\\winedbg.exe",
+      "w": 0,
+      "h": 0,
+      "at": 9.3
+    },
+    {
+      "title": "Wine Debugger",
+      "w": 657,
+      "h": 432,
+      "at": 9.9
+    },
+    {
+      "title": "Program Error",
+      "w": 408,
+      "h": 314,
+      "at": 10.5
+    },
+    {
+      "title": "Program Error",
+      "w": 410,
+      "h": 316,
+      "at": 11.1
+    }
+  ],
+  "log_tail": [
+    "info:  D3D11InternalCreateDevice: Using feature level D3D_FEATURE_LEVEL_11_0",
+    "info:  DXGI: VK_FORMAT_D24_UNORM_S8_UINT -> VK_FORMAT_D32_SFLOAT_S8_UINT",
+    "info:  DXGI: VK_FORMAT_A8_UNORM_KHR -> VK_FORMAT_R8_UNORM",
+    "info:  Created cache file: C:\\users\\user\\AppData\\Local\\dxvk\\ead37faea3bd8c5a.dxvk.bin",
+    "info:  DXVK-Sikarugir: Using 10 compiler threads",
+    "warn:  DxgiAdapter::QueryInterface: Unknown interface query",
+    "warn:  f0db4c7f-fe5a-42a2-bd62-f2a6cf6fc83e",
+    "warn:  DxgiAdapter::QueryInterface: Unknown interface query",
+    "warn:  17399d75-964e-4c03-99f8-9d4fd196dd62",
+    "wine: Unhandled page fault on read access to 0000000000000000 at address 0000000140831E55 (thread 012c), starting debugger..."
+  ],
+  "game_log_tail": []
+}

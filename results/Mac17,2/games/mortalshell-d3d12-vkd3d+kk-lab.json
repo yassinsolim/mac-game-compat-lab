@@ -1,0 +1,105 @@
+{
+  "variant": "mortalshell-d3d12-vkd3d+kk-lab",
+  "verdict": "pass",
+  "state": "ran",
+  "exit": 0,
+  "game": "Mortal Shell",
+  "engine": "Unreal 4.25",
+  "api": "d3d12",
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-lab-674c54fd+4patches",
+  "window": {
+    "title": "Mortal Shell  ",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 7.1,
+  "ready_after_s": 12.6,
+  "play_after_s": 74.7,
+  "frames": {
+    "seconds": 29.8,
+    "presented": 1178,
+    "fps": 39.5,
+    "frame_ms": 25.29,
+    "fps_low": 30.6,
+    "gpu_ms_p50": 24.59,
+    "gpu_ms_p95": 27.4
+  },
+  "image": {
+    "mean": 43.8,
+    "spread": 15.0,
+    "blank": false,
+    "grid": [
+      43,
+      54,
+      40,
+      50,
+      64,
+      71,
+      47,
+      34,
+      32,
+      44,
+      41,
+      50,
+      65,
+      71,
+      44,
+      36,
+      20,
+      29,
+      35,
+      46,
+      58,
+      58,
+      46,
+      35,
+      18,
+      25,
+      34,
+      40,
+      45,
+      40,
+      43,
+      40
+    ]
+  },
+  "screen_text": [],
+  "facts": [
+    "LastGPUBenchmarkResult=23.628006",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2"
+  ],
+  "keys": [
+    {
+      "at": 19.1,
+      "key": "space",
+      "on": "Set the game language"
+    },
+    {
+      "at": 21.7,
+      "key": "space",
+      "on": "Adjust the brightness"
+    },
+    {
+      "at": 24.4,
+      "key": "space",
+      "on": "Game Settings"
+    },
+    {
+      "at": 32.2,
+      "key": "space",
+      "on": "NEW GAME"
+    },
+    {
+      "at": 34.9,
+      "key": "space",
+      "on": "Empty Save Slot"
+    },
+    {
+      "at": 50.5,
+      "seen": "Beyond the grip"
+    }
+  ],
+  "in_front": 0.0
+}

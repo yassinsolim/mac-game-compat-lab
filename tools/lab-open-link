@@ -1,0 +1,16 @@
+#!/bin/sh
+# stands in for the web browser and the mail program inside the lab's wine prefixes.
+# wine hands every link a title opens to /usr/bin/open, so the mac's own browser comes up in the middle of a run
+# (metro 2033 redux did that: started offline, it asks for a sign-in on a web page).
+# lab_wine_prefix in lib/wine-env.sh makes this script the only "browser" a prefix knows.
+# nothing is opened. the link is written down in the prefix, and the game runner puts it into the result.
+if [ -n "${WINEPREFIX:-}" ] && [ -d "$WINEPREFIX" ]; then
+    printf '%s\n' "$@" >> "$WINEPREFIX/lab-links.txt"
+fi
+# one exception: a game run started with SIGNIN=1 names the page that may go through to the mac's browser.
+# the page itself or the page with a query, nothing that only starts the same way.
+if [ -n "${LAB_OPEN_PREFIX:-}" ]; then
+    case "${1:-}" in
+        "$LAB_OPEN_PREFIX" | "$LAB_OPEN_PREFIX"\?*) exec /usr/bin/open "$1" ;;
+    esac
+fi

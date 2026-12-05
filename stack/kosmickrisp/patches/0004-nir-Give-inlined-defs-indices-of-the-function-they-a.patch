@@ -1,0 +1,84 @@
+From b54fa2dd950aa5defdb047941af210a56034c9d2 Mon Sep 17 00:00:00 2001
+From: Yassin Soliman <108886216+yassinsolim@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 23:00:15 -0600
+Subject: [PATCH 4/4] nir: Give inlined defs indices of the function they are
+ inlined into
+
+nir_inline_function_impl() clones the callee, which numbers the defs of
+the clone from zero, and moves the body of the clone into the caller.
+The defs then share indices with defs of the caller, which is why
+nir_call_serialized() renumbered the whole caller after every call. A
+pass that calls a library function for every instruction it lowers is
+quadratic in the size of the shader because of that.
+
+poly_nir_lower_tcs() is such a pass, with up to three calls per I/O
+intrinsic. A hull shader of Mortal Shell (Unreal Engine 4.25, translated
+by DXVK) has 78766 defs and 7578 I/O intrinsics before the pass and
+14632 blocks after it. In KosmicKrisp, under Rosetta on an Apple M5,
+this one pass took 17 to 18 seconds, again for every pipeline that uses
+the shader. The game ends itself when its render thread has not
+answered for 120 seconds, which happens while its main menu loads. With
+this change the pass takes 0.1 seconds and the game runs.
+
+Number the defs of the clone from the ssa_alloc of the function they are
+moved into, which is what any other inserted instruction gets, and drop
+the renumbering from nir_call_serialized().
+---
+ src/compiler/nir/nir_builder.c   |  5 +++--
+ src/compiler/nir/nir_functions.c | 18 ++++++++++++++++++
+ 2 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/src/compiler/nir/nir_builder.c b/src/compiler/nir/nir_builder.c
+index 9339945..dcac3f8 100644
+--- a/src/compiler/nir/nir_builder.c
++++ b/src/compiler/nir/nir_builder.c
+@@ -763,8 +763,9 @@ nir_call_serialized(nir_builder *b, const uint32_t *serialized,
+    /* Insert the function at the cursor position */
+    nir_def *ret = nir_inline_function_impl(b, func->impl, args, NULL);
+ 
+-   /* Indices & metadata are completely messed up now */
+-   nir_index_ssa_defs(b->impl);
++   /* The inlined defs got indices of this function. Metadata is completely
++    * messed up now.
++    */
+    nir_progress(true, b->impl, nir_metadata_none);
+    ralloc_free(memctx);
+    return ret;
+diff --git a/src/compiler/nir/nir_functions.c b/src/compiler/nir/nir_functions.c
+index d5572bd..d161ee4 100644
+--- a/src/compiler/nir/nir_functions.c
++++ b/src/compiler/nir/nir_functions.c
+@@ -97,6 +97,15 @@ fixup_cast_deref_mode(nir_deref_instr *deref)
+    }
+ }
+ 
++static bool
++reindex_def_cb(nir_def *def, void *state)
++{
++   nir_function_impl *impl = state;
++
++   def->index = impl->ssa_alloc++;
++   return true;
++}
++
+ nir_def *
+ nir_inline_function_impl(struct nir_builder *b,
+                          const nir_function_impl *impl,
+@@ -112,8 +121,17 @@ nir_inline_function_impl(struct nir_builder *b,
+     */
+    nir_def *ret_val = NULL;
+ 
++   b->impl->valid_metadata &= ~nir_metadata_live_defs;
++
+    nir_foreach_block(block, copy) {
+       nir_foreach_instr_safe(instr, block) {
++         /* The clone numbered its defs for the copy. Give them indices of the
++          * function they are about to become a part of, like any other new
++          * instruction gets, so the indices there stay unique and a caller
++          * does not have to renumber the whole function after each call.
++          */
++         nir_foreach_def(instr, reindex_def_cb, b->impl);
++
+          switch (instr->type) {
+          case nir_instr_type_deref: {
+             nir_deref_instr *deref = nir_instr_as_deref(instr);

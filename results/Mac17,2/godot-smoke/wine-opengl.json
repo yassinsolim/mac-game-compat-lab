@@ -1,0 +1,24 @@
+{
+  "variant": "wine-opengl",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "wine-devel-11.21",
+  "vulkan_driver": "none",
+  "requested_driver": "opengl3",
+  "probe": {
+    "adapter": "Apple M5",
+    "adapter_vendor": "Apple",
+    "api_version": "4.1 Metal - 90.5",
+    "driver": "opengl3",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 13.103,
+    "mean_ms": 7.444,
+    "method": "gl_compatibility",
+    "os": "Windows",
+    "p50_ms": 7.676,
+    "p95_ms": 9.14,
+    "width": 1280
+  }
+}

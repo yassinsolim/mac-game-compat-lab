@@ -1,0 +1,91 @@
+{
+  "variant": "mortalshell-d3d11-dxvk+kk-main",
+  "verdict": "fail",
+  "state": "exited",
+  "exit": 3,
+  "game": "Mortal Shell",
+  "engine": "Unreal 4.25",
+  "api": "d3d11",
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-main-88cac0c4+0patches",
+  "window": {
+    "title": "Mortal Shell  ",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 5.5,
+  "ready_after_s": 8.8,
+  "play_after_s": null,
+  "frames": null,
+  "image": null,
+  "screen_text": [],
+  "facts": [
+    "LastGPUBenchmarkResult=102.392723",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2"
+  ],
+  "keys": [
+    {
+      "at": 18.3,
+      "key": "space",
+      "on": "Set the game language"
+    },
+    {
+      "at": 21.8,
+      "key": "space",
+      "on": "Adjust the brightness"
+    },
+    {
+      "at": 25.6,
+      "key": "space",
+      "on": "Game Settings"
+    }
+  ],
+  "in_front": null,
+  "machine": {
+    "lid_closed": false,
+    "thermal_pressure_max": 2,
+    "front_app": null
+  },
+  "waiting_for": "NEW GAME",
+  "layer_messages": [
+    "warn:  D3D11DeviceFeatures: External memory features not supported",
+    "warn:  D3D11DXGIDevice::QueryInterface: Unknown interface query",
+    "warn:  a7aa6116-9c8d-4bba-9083-b4d816b71b78",
+    "warn:  ccffef16-7b69-468f-bce3-cd953369a39a",
+    "warn:  0ec870a6-5d7e-4c22-8cfc-5baae07616ed",
+    "warn:  DXGI: MakeWindowAssociation: Ignoring flags"
+  ],
+  "windows": [
+    {
+      "title": "Mortal Shell  ",
+      "w": 1280,
+      "h": 752,
+      "at": 5.5
+    }
+  ],
+  "log_tail": [
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_RANGEFOGENABLE) (0x30) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_LIGHTING) (0x89) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_COLORVERTEX) (0x8d) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_LOCALVIEWER) (0x8e) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_NORMALIZENORMALS) (0x8f) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_DIFFUSEMATERIALSOURCE) (0x91) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_SPECULARMATERIALSOURCE) (0x92) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_AMBIENTMATERIALSOURCE) (0x93) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_EMISSIVEMATERIALSOURCE) (0x94) should have a representative.",
+    "0118:err:d3d:validate_state_table State STATE_RENDER(WINED3D_RS_VERTEXBLEND) (0x97) should have a representative."
+  ],
+  "game_log_tail": [
+    "LastGPUBenchmarkSteps=412.807037",
+    "LastGPUBenchmarkSteps=72.354843",
+    "LastGPUBenchmarkSteps=755.632385",
+    "LastGPUBenchmarkSteps=68.445320",
+    "LastGPUBenchmarkSteps=232.804398",
+    "[Internationalization]",
+    "Culture=en",
+    "[ScalabilityGroups]",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2"
+  ]
+}

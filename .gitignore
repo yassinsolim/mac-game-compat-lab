@@ -1,0 +1,4 @@
+cache/
+.DS_Store
+# raw logs carry user paths and host names
+results/**/*.log

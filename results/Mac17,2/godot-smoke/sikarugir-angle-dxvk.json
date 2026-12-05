@@ -1,0 +1,24 @@
+{
+  "variant": "sikarugir-angle-dxvk",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-20261102-x86_64",
+  "requested_driver": "opengl3_angle",
+  "probe": {
+    "adapter": "ANGLE (Apple, Apple M5 (0x00000064) Direct3D11 vs_5_0 ps_5_0, D3D11-35.0.65535.65535)",
+    "adapter_vendor": "Google Inc. (Apple)",
+    "api_version": "OpenGL ES 3.0.0 (ANGLE 2.1.1 git hash: d8c00a9d4283)",
+    "driver": "opengl3_angle",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 10.179,
+    "mean_ms": 4.343,
+    "method": "gl_compatibility",
+    "os": "Windows",
+    "p50_ms": 2.894,
+    "p95_ms": 8.92,
+    "width": 1280
+  }
+}

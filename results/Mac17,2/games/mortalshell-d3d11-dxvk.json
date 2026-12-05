@@ -1,0 +1,132 @@
+{
+  "variant": "mortalshell-d3d11-dxvk",
+  "verdict": "fail",
+  "state": "menu-stuck",
+  "exit": 1,
+  "game": "Mortal Shell",
+  "engine": "Unreal 4.25",
+  "api": "d3d11",
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-20261102",
+  "window": {
+    "title": "Mortal Shell  ",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 15.2,
+  "ready_after_s": 20.1,
+  "play_after_s": null,
+  "frames": null,
+  "image": {
+    "mean": 0.0,
+    "spread": 0.0,
+    "blank": true,
+    "grid": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "screen_text": [
+    "MORTAL SHELL :"
+  ],
+  "facts": [
+    "LastGPUBenchmarkResult=46.511177",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2"
+  ],
+  "keys": [
+    {
+      "at": 20.7,
+      "key": "space",
+      "on": "Set the game language"
+    },
+    {
+      "at": 23.3,
+      "key": "space",
+      "on": "Adjust the brightness"
+    },
+    {
+      "at": 25.9,
+      "key": "space",
+      "on": "Game Settings"
+    }
+  ],
+  "in_front": null,
+  "waiting_for": "NEW GAME",
+  "layer_messages": [
+    "warn:  D3D11DeviceFeatures: External memory features not supported",
+    "warn:  D3D11DXGIDevice::QueryInterface: Unknown interface query",
+    "warn:  a7aa6116-9c8d-4bba-9083-b4d816b71b78",
+    "warn:  ccffef16-7b69-468f-bce3-cd953369a39a",
+    "warn:  0ec870a6-5d7e-4c22-8cfc-5baae07616ed",
+    "warn:  DXGI: MakeWindowAssociation: Ignoring flags"
+  ],
+  "windows": [
+    {
+      "title": "Mortal Shell  ",
+      "w": 1282,
+      "h": 754,
+      "at": 15.2
+    },
+    {
+      "title": "Mortal Shell  ",
+      "w": 1280,
+      "h": 752,
+      "at": 15.7
+    }
+  ],
+  "log_tail": [
+    "2026-12-04 05:24:37.268 wine[44794:83736781] [libMTLHud] Metric com.apple.hud-stat.frame-interval already exist",
+    "2026-12-04 05:24:37.268 wine[44794:83736781] [libMTLHud] Metric com.apple.hud-stat.present-delay already exist",
+    "2026-12-04 05:24:37.268 wine[44794:83736781] [libMTLHud] Metric com.apple.hud-stat.fps already exist",
+    "2026-12-04 05:24:37.268 wine[44794:83736781] [libMTLHud] Metric com.apple.hud-stat.logical-fps already exist",
+    "2026-12-04 05:24:37.268 wine[44794:83736781] [libMTLHud] Metric com.apple.hud-stat.logical-frame-interval already exist",
+    "2026-12-04 05:24:37.269 wine[44794:83735479] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fac4a0acd40 Enable HUD, ke='Command-F9', action: toggleEnabled:>, but is only supported for system",
+    "2026-12-04 05:24:37.269 wine[44794:83735479] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fac4a2af500 Enable Logging, ke='Command-F8', action: toggleLoggingEnabled:>, but is only supported",
+    "2026-12-04 05:24:37.269 wine[44794:83735479] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fac4a2b9fd0 Reset Metrics, ke='Command-F11', action: resetMetrics:>, but is only supported for sys",
+    "2026-12-04 05:24:37.269 wine[44794:83735479] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fac4a2ba840 Show Configuration Panel, ke='Command-F12', action: showConfigurationPanel:>, but is o",
+    "2026-12-04 05:24:37.269 wine[44794:83735479] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x7fac4a2ba9c0 Copy HUD Configuration, action: copyConfig:>, but is only supported for system-provide"
+  ],
+  "game_log_tail": [
+    "LastGPUBenchmarkSteps=158.987961",
+    "LastGPUBenchmarkSteps=73.349701",
+    "LastGPUBenchmarkSteps=205.925354",
+    "LastGPUBenchmarkSteps=89.577766",
+    "LastGPUBenchmarkSteps=297.469269",
+    "[Internationalization]",
+    "Culture=en",
+    "[ScalabilityGroups]",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2"
+  ]
+}

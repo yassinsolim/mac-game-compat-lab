@@ -1,0 +1,40 @@
+{
+  "variant": "ue4-d3d12-vkd3d-moltenvk",
+  "verdict": "timeout",
+  "exit": 0,
+  "seconds": 100,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "moltenvk-1.4.0",
+  "requested_rhi": "dx12",
+  "engine": "4.27.2-18319896+++UE4+Release-4.27",
+  "rhi": "D3D12",
+  "adapter": "Apple M5",
+  "feature_level": "11_0",
+  "shader_platform": "PCD3D_SM5",
+  "engine_initialized": true,
+  "frames": null,
+  "last_frame": 169,
+  "fatal": [],
+  "ue_log_tail": [
+    "[2026.12.02-15.16.11:223][  1]LogCsvProfiler: Display: CSVEvent \"Cmd: r.vsync 0\" [Frame 1]",
+    "[2026.12.02-15.16.11:224][  1]r.VSync = \"0\"",
+    "[2026.12.02-15.16.11:255][  1]LogSlate: Took 0.000435 seconds to synchronously load lazily loaded font '../../../Engine/Content/Slate/Fonts/Roboto-Regular.ttf' (155K)",
+    "[2026.12.02-15.17.09:005][169]LogCsvProfiler: Display: CSVEvent \"GC\" [Frame 170]",
+    "[2026.12.02-15.17.09:379][169]LogTaskGraph: Warning: Task graph took 120.37ms for RHIT to recieve broadcast.",
+    "[2026.12.02-15.17.09:379][169]LogTaskGraph: Warning: Task graph took 123.18ms for RHIT to recieve broadcast and do processing.",
+    "[2026.12.02-15.17.09:379][169]LogTaskGraph: Warning: Task graph took 298.61ms for RT to recieve broadcast.",
+    "[2026.12.02-15.17.09:379][169]LogTaskGraph: Warning: Task graph took 300.33ms for RT to recieve broadcast and do processing.",
+    "[2026.12.02-15.17.09:379][169]LogTaskGraph: Warning: Task graph took 299.10ms to wait for named thread broadcast.",
+    "[2026.12.02-15.17.09:379][169]LogTaskGraph: Warning: Task graph took 300.58ms to broadcast."
+  ],
+  "wine_log_tail": [
+    "LogCsvProfiler: Display: CSVEvent \"Cmd: r.vsync 0\" [Frame 1]",
+    "LogCsvProfiler: Display: CSVEvent \"GC\" [Frame 170]",
+    "LogTaskGraph: Warning: Task graph took 120.37ms for RHIT to recieve broadcast.",
+    "LogTaskGraph: Warning: Task graph took 123.18ms for RHIT to recieve broadcast and do processing.",
+    "LogTaskGraph: Warning: Task graph took 298.61ms for RT to recieve broadcast.",
+    "LogTaskGraph: Warning: Task graph took 300.33ms for RT to recieve broadcast and do processing.",
+    "LogTaskGraph: Warning: Task graph took 299.10ms to wait for named thread broadcast.",
+    "LogTaskGraph: Warning: Task graph took 300.58ms to broadcast."
+  ]
+}

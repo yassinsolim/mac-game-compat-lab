@@ -1,0 +1,43 @@
+{
+  "variant": "ue5-d3d12-vkd3dproton",
+  "verdict": "fail",
+  "exit": 0,
+  "seconds": 4,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-20261102-x86_64",
+  "requested_rhi": "dx12",
+  "engine": "5.8.2-56702186+++UE5+Release-5.8",
+  "rhi": "D3D12",
+  "adapter": null,
+  "feature_level": null,
+  "shader_platform": null,
+  "engine_initialized": false,
+  "frames": null,
+  "last_frame": 0,
+  "fatal": [
+    "[2026.12.02-15.21.59:146][  0]LogD3D12RHI: Error: Failed to choose a D3D12 Adapter. [2026.12.02-15.21.59:146][  0]LogD3D12RHI: No adapters were found. [2026.12.02-15.21.59:146][  0]LogRHI: RHI D3D12 with Feature Level SM6 is not supported on your system, attempting to fall back to RHI D3D12 with Feature Level SM5",
+    "[2026.12.02-15.21.59:211][  0]LogD3D12RHI: Error: Failed to choose a D3D12 Adapter. [2026.12.02-15.21.59:211][  0]LogD3D12RHI: No adapters were found. [2026.12.02-15.21.59:211][  0]LogRHI: RHI D3D12 with Feature Level SM5 is not supported on your system."
+  ],
+  "ue_log_tail": [
+    "[2026.12.02-15.21.59:180][  0]LogD3D: D3D12CreateDevice failed with code 0x80070057",
+    "[2026.12.02-15.21.59:211][  0]LogD3D12RHI: D3D12CreateDevice failed with code 0x80070057",
+    "[2026.12.02-15.21.59:211][  0]LogD3D12RHI: DirectX Agility SDK runtime found.",
+    "[2026.12.02-15.21.59:211][  0]LogD3D12RHI: Error: Failed to choose a D3D12 Adapter.",
+    "[2026.12.02-15.21.59:211][  0]LogD3D12RHI: No adapters were found.",
+    "[2026.12.02-15.21.59:211][  0]LogRHI: RHI D3D12 with Feature Level SM5 is not supported on your system.",
+    "[2026.12.02-15.21.59:211][  0]Message dialog closed, result: Ok, title: Message, text: DirectX 12 is not supported on your system. Try running without the -dx12 or -d3d12 command line argument.",
+    "[2026.12.02-15.21.59:211][  0]LogWindows: FPlatformMisc::RequestExit(1, HandleUnsupportedRHI.ForcedRHI)",
+    "[2026.12.02-15.21.59:211][  0]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 0, HandleUnsupportedRHI.ForcedRHI)",
+    "[2026.12.02-15.21.59:211][  0]LogCore: Engine exit requested (reason: Win RequestExit)"
+  ],
+  "wine_log_tail": [
+    "3909951.810:0020:0024:err:vkd3d-proton:vkd3d_init_device_caps: Lacking support for transform feedback.",
+    "3909951.840:0020:0024:err:vkd3d-proton:vkd3d_init_device_caps: Lacking support for transform feedback.",
+    "LogD3D12RHI: Error: Failed to choose a D3D12 Adapter.",
+    "0024:err:winediag:wined3d_adapter_create Using the Vulkan renderer for d3d10/11 applications.",
+    "0024:err:winediag:wined3d_adapter_create Using the Vulkan renderer for d3d10/11 applications.",
+    "3909951.874:0020:0024:err:vkd3d-proton:vkd3d_init_device_caps: Lacking support for transform feedback.",
+    "3909951.904:0020:0024:err:vkd3d-proton:vkd3d_init_device_caps: Lacking support for transform feedback.",
+    "LogD3D12RHI: Error: Failed to choose a D3D12 Adapter."
+  ]
+}

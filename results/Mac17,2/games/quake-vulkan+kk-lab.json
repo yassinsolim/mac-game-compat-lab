@@ -1,0 +1,73 @@
+{
+  "variant": "quake-vulkan+kk-lab",
+  "verdict": "pass",
+  "state": "ran",
+  "exit": 1,
+  "game": "Quake (2021 rerelease)",
+  "engine": "KEX",
+  "api": "vulkan",
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-lab-674c54fd+3patches",
+  "window": {
+    "title": "Quake- Version Date: Sep  5 2026 (Vulkan)",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 2.2,
+  "ready_after_s": 6.1,
+  "frames": {
+    "seconds": 20.0,
+    "presented": 4991,
+    "fps": 249.7,
+    "frame_ms": 4.0,
+    "fps_low": 202.0,
+    "gpu_ms_p50": 1.0,
+    "gpu_ms_p95": 2.63
+  },
+  "image": {
+    "mean": 1.9,
+    "spread": 7.5,
+    "blank": false,
+    "grid": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      8,
+      8,
+      21,
+      21
+    ]
+  },
+  "facts": [
+    "Driver Version: 26.99.99",
+    "Vulkan Initialized",
+    "Warning: (LogEOSOverlay) Failed to initialize overlay module: PATH_NOT_CONFIGURED"
+  ],
+  "keys": [],
+  "in_front": 0.0
+}

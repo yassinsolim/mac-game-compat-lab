@@ -1,0 +1,23 @@
+{
+  "variant": "wine-angle-wined3d",
+  "verdict": "timeout",
+  "exit": 0,
+  "wine": "wine-devel-11.21",
+  "vulkan_driver": "none",
+  "requested_driver": "opengl3_angle",
+  "probe": null,
+  "log_tail": [
+    "   at: _handle_early_window_message (platform/windows/display_server_windows.cpp:4670)",
+    "Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org",
+    "ERROR: Can't initialize an EGL display.",
+    "   at: _get_gldisplay_id (drivers/egl/egl_manager.cpp:107)",
+    "ERROR: Condition \"gldisplay_id < 0\" is true. Returning: ERR_CANT_CREATE",
+    "   at: window_create (drivers/egl/egl_manager.cpp:253)",
+    "ERROR: Failed to create an OpenGL window.",
+    "   at: _create_window (platform/windows/display_server_windows.cpp:6515)",
+    "ERROR: Failed to create main window.",
+    "   at: DisplayServerWindows (platform/windows/display_server_windows.cpp:7207)",
+    "ERROR: Unexpected window message 0x1f received for window we cannot recognize in our collection; sequence error.",
+    "   at: _handle_early_window_message (platform/windows/display_server_windows.cpp:4670)"
+  ]
+}

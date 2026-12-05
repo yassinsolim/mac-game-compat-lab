@@ -1,0 +1,44 @@
+{
+  "variant": "ue5-d3d11-dxvk+kk-lab",
+  "verdict": "fail",
+  "exit": 3,
+  "seconds": 34,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-lab-674c54fd+3patches",
+  "requested_rhi": "dx11",
+  "engine": "5.8.2-56702186+++UE5+Release-5.8",
+  "rhi": "D3D11",
+  "adapter": "Apple M5",
+  "feature_level": "11_1",
+  "engine_tier": null,
+  "shader_platform": null,
+  "engine_initialized": false,
+  "frames": null,
+  "last_frame": 0,
+  "fatal": [
+    "[2026.12.02-17.13.50:730][  0]LogWindows: Error: appError called: Assertion failed: IsSet() [File:D:\\build\\++UE5\\Sync\\Engine\\Source\\Runtime\\Core\\Public\\Misc\\Optional.h] [Line: 372] It is an error to call GetValue() on an unset TOptional. Please either check IsSet() or use Get(DefaultValue) instead. ",
+    "[2026.12.02-17.14.04:118][  0]LogWindows: Error: Assertion failed: IsSet() [File:D:\\build\\++UE5\\Sync\\Engine\\Source\\Runtime\\Core\\Public\\Misc\\Optional.h] [Line: 372] [2026.12.02-17.14.04:118][  0]LogWindows: Error: It is an error to call GetValue() on an unset TOptional. Please either check IsSet() or use Get(DefaultValue) instead. [2026.12.02-17.14.04:118][  0]LogWindows: Error:"
+  ],
+  "ue_log_tail": [
+    "[2026.12.02-17.14.04:120][  0]LogWindows: Error: [Callstack] 0x00000001467fad6c Blocks.exe!UnknownFunction []",
+    "[2026.12.02-17.14.04:120][  0]LogWindows: Error: [Callstack] 0x0000000141d2f088 Blocks.exe!UnknownFunction []",
+    "[2026.12.02-17.14.04:120][  0]LogWindows: Error: [Callstack] 0x0000000141d28a85 Blocks.exe!UnknownFunction []",
+    "[2026.12.02-17.14.04:120][  0]LogWindows: Error: [Callstack] 0x00006fffffef7719 kernel32.dll!UnknownFunction []",
+    "[2026.12.02-17.14.04:120][  0]LogWindows: Error: ",
+    "[2026.12.02-17.14.04:120][  0]LogWindows: Error: Crash in runnable thread RHIThread",
+    "[2026.12.02-17.14.04:231][  0]LogExit: Executing StaticShutdownAfterError",
+    "[2026.12.02-17.14.04:236][  0]LogWindows: FPlatformMisc::RequestExit(1, FRunnableThreadWin::GuardedRun.ExceptionHandler)",
+    "[2026.12.02-17.14.04:236][  0]LogWindows: FPlatformMisc::RequestExitWithStatus(1, 3, FRunnableThreadWin::GuardedRun.ExceptionHandler)",
+    "[2026.12.02-17.14.04:236][  0]LogCore: Engine exit requested (reason: Win RequestExit)"
+  ],
+  "wine_log_tail": [
+    "LogWindows: Error: [Callstack] 0x00000001416383a1 Blocks.exe!UnknownFunction []",
+    "LogWindows: Error: [Callstack] 0x000000014163883e Blocks.exe!UnknownFunction []",
+    "LogWindows: Error: [Callstack] 0x00000001467fad6c Blocks.exe!UnknownFunction []",
+    "LogWindows: Error: [Callstack] 0x0000000141d2f088 Blocks.exe!UnknownFunction []",
+    "LogWindows: Error: [Callstack] 0x0000000141d28a85 Blocks.exe!UnknownFunction []",
+    "LogWindows: Error: [Callstack] 0x00006fffffef7719 kernel32.dll!UnknownFunction []",
+    "LogWindows: Error: ",
+    "LogWindows: Error: Crash in runnable thread RHIThread"
+  ]
+}

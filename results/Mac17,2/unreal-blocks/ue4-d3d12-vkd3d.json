@@ -1,0 +1,42 @@
+{
+  "variant": "ue4-d3d12-vkd3d",
+  "verdict": "fail",
+  "exit": 0,
+  "seconds": 100,
+  "wine": "wine-sikarugir-11.0_1",
+  "vulkan_driver": "kosmickrisp-20261102-x86_64",
+  "requested_rhi": "dx12",
+  "engine": "4.27.2-18319896+++UE4+Release-4.27",
+  "rhi": "D3D12",
+  "adapter": null,
+  "feature_level": "11_0",
+  "shader_platform": null,
+  "engine_initialized": false,
+  "frames": null,
+  "last_frame": 0,
+  "fatal": [
+    "[2026.12.02-15.14.23:993][  0]LogD3D12RHI: Error: GetParentDevice()->GetDevice()->CreateQueryHeap(&QueryHeapDesc, IID_PPV_ARGS(ActiveQueryHeap.GetInitReference())) failed at D:/Build/++UE4/Sync/Engine/Source/Runtime/D3D12RHI/Private/D3D12Query.cpp:499 with error E_OUTOFMEMORY"
+  ],
+  "ue_log_tail": [
+    "[2026.12.02-15.14.23:966][  0]LogD3D12RHI: Chosen D3D12 Adapter Id = 0",
+    "[2026.12.02-15.14.23:968][  0]LogD3D12RHI: InitD3DDevice: -D3DDebug = off -D3D12GPUValidation = off",
+    "[2026.12.02-15.14.23:968][  0]LogD3D12RHI: Emitting draw events for PIX profiling.",
+    "[2026.12.02-15.14.23:988][  0]LogD3D12RHI: The system supports ID3D12Device1.",
+    "[2026.12.02-15.14.23:988][  0]LogD3D12RHI: The system supports ID3D12Device2.",
+    "[2026.12.02-15.14.23:988][  0]LogD3D12RHI: The system supports ID3D12Device5.",
+    "[2026.12.02-15.14.23:988][  0]LogD3D12RHI: The system supports ID3D12Device7.",
+    "[2026.12.02-15.14.23:993][  0]LogD3D12RHI: Error: GetParentDevice()->GetDevice()->CreateQueryHeap(&QueryHeapDesc, IID_PPV_ARGS(ActiveQueryHeap.GetInitReference())) failed ",
+    " at D:/Build/++UE4/Sync/Engine/Source/Runtime/D3D12RHI/Private/D3D12Query.cpp:499 ",
+    " with error E_OUTOFMEMORY"
+  ],
+  "wine_log_tail": [
+    "LogStreaming: Display: Async Loading initialized: Event Driven Loader: true, Async Loading Thread: false, Async Post Load: true",
+    "LogHAL: Display: Platform has ~ 24 GB [25769799680 / 34359738368 / 24], which maps to Larger [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)",
+    "LogWindowsTextInputMethodSystem: Display: IME system deactivated.",
+    "0024:err:winediag:wined3d_adapter_create Using the Vulkan renderer for d3d10/11 applications.",
+    "0024:err:winediag:wined3d_adapter_create Using the Vulkan renderer for d3d10/11 applications.",
+    "LogD3D12RHI: Error: GetParentDevice()->GetDevice()->CreateQueryHeap(&QueryHeapDesc, IID_PPV_ARGS(ActiveQueryHeap.GetInitReference())) failed ",
+    " at D:/Build/++UE4/Sync/Engine/Source/Runtime/D3D12RHI/Private/D3D12Query.cpp:499 ",
+    " with error E_OUTOFMEMORY"
+  ]
+}

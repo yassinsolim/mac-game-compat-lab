@@ -1,0 +1,111 @@
+{
+  "variant": "metro2033-mapc-auto",
+  "verdict": "fail",
+  "state": "ran",
+  "exit": 1,
+  "game": "Metro 2033 Redux",
+  "engine": "4A Engine",
+  "api": "d3d11",
+  "wine": "mapc-engine-1.0.1",
+  "vulkan_driver": "moltenvk-mapc-1.0.1",
+  "window": {
+    "title": "Metro Redux",
+    "w": 1280,
+    "h": 732
+  },
+  "window_after_s": 6.6,
+  "ready_after_s": 16.7,
+  "play_after_s": 16.7,
+  "frames": null,
+  "image": {
+    "mean": 0.0,
+    "spread": 0.0,
+    "blank": true,
+    "grid": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "screen_text": [],
+  "facts": [
+    "[MaPC] Launch 2026-12-04T21:41:05Z engine=1.0.1 wine=11.18 (Staging) environment=epic backend=dxvk"
+  ],
+  "keys": [],
+  "in_front": 0.0,
+  "machine": {
+    "lid_closed": false,
+    "thermal_pressure_max": 0,
+    "front_app": "Finder"
+  },
+  "notes": "started online, signed in with the store account; the sign-in kept from an earlier run was put back first; ran inside a wine desktop window",
+  "layer_messages": [
+    "warn:  D3D11CoreCreateDevice: Adapter is not a DXVK adapter",
+    "warn:  DXVK: No state cache file found",
+    "warn:  DXVK: Creating new state cache file",
+    "warn:  Exporting semaphores of type 8 not supported by device",
+    "warn:  CreateSharedHandle: access 268435456 not handled"
+  ],
+  "windows": [
+    {
+      "title": "Metro Redux",
+      "w": 1280,
+      "h": 732,
+      "at": 6.6
+    },
+    {
+      "title": "Wine Debugger",
+      "w": 657,
+      "h": 432,
+      "at": 7.9
+    },
+    {
+      "title": "Program Error",
+      "w": 410,
+      "h": 316,
+      "at": 8.5
+    }
+  ],
+  "log_tail": [
+    "info:    Graphics : 0",
+    "info:    Transfer : 0",
+    "info:  DXVK: Using 6 async compiler threads",
+    "warn:  DXVK: No state cache file found",
+    "info:  DXVK: Read 0 valid state cache entries",
+    "info:  DXGI: VK_FORMAT_D24_UNORM_S8_UINT -> VK_FORMAT_D32_SFLOAT_S8_UINT",
+    "warn:  Exporting semaphores of type 8 not supported by device",
+    "warn:  CreateSharedHandle: access 268435456 not handled",
+    "wine: Unhandled page fault on read access to 0000000000000000 at address 0000000000000000 (thread 0108), starting debugger...",
+    "[MaPC] Exit 2026-12-04T21:42:08Z pid=30691 status=1 reason=exit"
+  ],
+  "game_log_tail": []
+}

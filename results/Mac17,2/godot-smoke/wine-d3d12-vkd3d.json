@@ -1,0 +1,24 @@
+{
+  "variant": "wine-d3d12-vkd3d",
+  "verdict": "pass",
+  "exit": 0,
+  "wine": "wine-devel-11.21",
+  "vulkan_driver": "kosmickrisp-20261102-x86_64",
+  "requested_driver": "d3d12",
+  "probe": {
+    "adapter": "NVIDIA GeForce 6800",
+    "adapter_vendor": "NVIDIA",
+    "api_version": "11_0",
+    "driver": "d3d12",
+    "engine": "4.5-stable (official)",
+    "frames": 300,
+    "height": 720,
+    "max_ms": 4.554,
+    "mean_ms": 2.468,
+    "method": "forward_plus",
+    "os": "Windows",
+    "p50_ms": 2.386,
+    "p95_ms": 3.251,
+    "width": 1280
+  }
+}

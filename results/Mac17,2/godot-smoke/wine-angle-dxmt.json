@@ -1,0 +1,23 @@
+{
+  "variant": "wine-angle-dxmt",
+  "verdict": "fail",
+  "exit": 3,
+  "wine": "wine-devel-11.21-dxmt-0.80",
+  "vulkan_driver": "none",
+  "requested_driver": "opengl3_angle",
+  "probe": null,
+  "log_tail": [
+    "\t\tGPU Family Metal 3",
+    "\t\tGPU Family Apple 9",
+    "\t\tGPU Family Mac 2",
+    "\t\tRead-Write Texture Tier 2",
+    "[mvk-info] Created VkInstance for Vulkan version 1.0.323, as requested by app, with the following 3 Vulkan extensions enabled:",
+    "\tVK_KHR_external_fence_capabilities v1",
+    "\tVK_KHR_external_semaphore_capabilities v1",
+    "\tVK_KHR_get_physical_device_properties2 v2",
+    "info:  Maximum supported feature level: D3D_FEATURE_LEVEL_11_1",
+    "info:  Using feature level D3D_FEATURE_LEVEL_11_1",
+    "err:   Failed to create metal view, it seems like your Wine has no exported symbols needed by DXMT.",
+    "Godot Engine v4.5.stable.official.876b29033 - https://godotengine.org"
+  ]
+}

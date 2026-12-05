@@ -1,0 +1,111 @@
+{
+  "variant": "mortalshell-mapc-dxmt",
+  "verdict": "pass",
+  "state": "ran",
+  "exit": 0,
+  "game": "Mortal Shell",
+  "engine": "Unreal 4.25",
+  "api": "d3d11",
+  "wine": "mapc-engine-2.0.2",
+  "vulkan_driver": "none",
+  "window": {
+    "title": "Mortal Shell  ",
+    "w": 1280,
+    "h": 752
+  },
+  "window_after_s": 3.8,
+  "ready_after_s": 7.2,
+  "play_after_s": 68.5,
+  "frames": {
+    "seconds": 29.5,
+    "presented": 2104,
+    "fps": 71.2,
+    "frame_ms": 14.04,
+    "fps_low": 58.1,
+    "gpu_ms_p50": 17.42,
+    "gpu_ms_p95": 18.48
+  },
+  "image": {
+    "mean": 43.7,
+    "spread": 15.0,
+    "blank": false,
+    "grid": [
+      42,
+      54,
+      40,
+      50,
+      64,
+      71,
+      47,
+      34,
+      32,
+      44,
+      41,
+      50,
+      65,
+      71,
+      44,
+      36,
+      20,
+      29,
+      35,
+      45,
+      58,
+      58,
+      46,
+      35,
+      18,
+      25,
+      34,
+      40,
+      44,
+      40,
+      43,
+      39
+    ]
+  },
+  "screen_text": [],
+  "facts": [
+    "LastGPUBenchmarkResult=80.157341",
+    "sg.ResolutionQuality=87.000000",
+    "sg.ShadingQuality=2",
+    "[MaPC] Launch 2026-12-04T20:54:05Z engine=2.0.2 wine=11.0, from CrossOver 26.3.0 source environment=epic backend=dxmt"
+  ],
+  "keys": [
+    {
+      "at": 19.8,
+      "key": "space",
+      "on": "Set the game language"
+    },
+    {
+      "at": 22.7,
+      "key": "space",
+      "on": "Adjust the brightness"
+    },
+    {
+      "at": 25.9,
+      "key": "space",
+      "on": "Game Settings"
+    },
+    {
+      "at": 31.8,
+      "key": "space",
+      "on": "NEW GAME"
+    },
+    {
+      "at": 34.9,
+      "key": "space",
+      "on": "Empty Save Slot"
+    },
+    {
+      "at": 48.7,
+      "seen": "Beyond the grip"
+    }
+  ],
+  "in_front": 0.0,
+  "machine": {
+    "lid_closed": false,
+    "thermal_pressure_max": 2,
+    "front_app": "Finder"
+  }
+}
