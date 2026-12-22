@@ -29,13 +29,26 @@ static int key_code(const char *name) {
     return -1;
 }
 
-static int list_windows(NSString *folder) {
+// whether a program lies in a folder. the system reports programs by their real path, so a folder that was
+// reached through a symlink has to be resolved first. "stack" does not contain "stack-old/wine".
+static bool runs_from(const char *program, const char *folder) {
+    // resolved once, the folder is the same for every window
+    static char real[PATH_MAX];
+    if (!*real && !realpath(folder, real)) {
+        *real = 0;
+        return false;
+    }
+    size_t length = strlen(real);
+    return !strncmp(program, real, length) && program[length] == '/';
+}
+
+static int list_windows(const char *folder) {
     NSArray *windows = CFBridgingRelease(CGWindowListCopyWindowInfo(
         kCGWindowListOptionAll | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
     for (NSDictionary *w in windows) {
         pid_t pid = [w[(id)kCGWindowOwnerPID] intValue];
         char path[PROC_PIDPATHINFO_MAXSIZE] = "";
-        if (proc_pidpath(pid, path, sizeof(path)) <= 0 || ![@(path) hasPrefix:folder]) {
+        if (proc_pidpath(pid, path, sizeof(path)) <= 0 || !runs_from(path, folder)) {
             continue;
         }
         CGRect r = CGRectZero;
@@ -108,7 +121,7 @@ static int read_text(NSString *picture) {
 int main(int argc, char **argv) {
     @autoreleasepool {
         if (argc == 3 && !strcmp(argv[1], "list")) {
-            return list_windows(@(argv[2]));
+            return list_windows(argv[2]);
         }
         if (argc == 3 && !strcmp(argv[1], "text")) {
             return read_text(@(argv[2]));
