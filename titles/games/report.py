@@ -1,64 +1,69 @@
 # turn one game run into a result json. called by run.sh. arguments are key=value pairs.
-import datetime, getpass, json, os, re, subprocess, sys, tempfile
+import datetime, json, os, re, subprocess, sys, tempfile
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib"))
+from results import percentile, read_log, scrub, write_result
 
 cfg = dict(a.split("=", 1) for a in sys.argv[1:])
-watch = json.load(open(cfg["watch"]))
+with open(cfg["watch"]) as f:
+    watch = json.load(f)
 
 
-def scrub(text):
-    # results are committed, so keep the home folder and the user name out of anything taken from a log or the screen
-    text = text.replace(os.path.expanduser("~"), "~").replace(os.path.expanduser("~").replace("/", "\\"), "~")
-    # what the store's launcher passes on the command line: the account, and on an online start a sign-in code
-    text = re.sub(r"(?i)(-AUTH_PASSWORD|-AUTH_LOGIN|-epicusername|-epicuserid)=[^\s\"'<]*", r"\1=", text)
-    # ids of accounts, machines and store entries are 32 hex digits (unreal's crash reporter shows one)
-    text = re.sub(r"\b[0-9a-fA-F]{32}\b", "<id>", text)
-    # the windows side has its own user folder, C:\users\<name>
-    return re.sub(r"(?i)(?<=[\\/])%s(?=[\\/\s\"']|$)" % re.escape(getpass.getuser()), "user", text, flags=re.M)
-
-
-def read(path):
-    if not path or not os.path.isfile(path):
-        return ""
-    return scrub(open(path, errors="replace").read())
-
-
-def percentile(values, p):
-    return round(values[min(len(values) - 1, int(len(values) * p))], 2)
+# the hud writes several lines a second. this many seconds without one at the end of a run is no slow frame any more.
+FROZEN_AFTER = 5
 
 
 def hud_frames(text, begin, end):
+    # returns the number of hud lines, the numbers for the measured time or None, and when its last line came
     # the metal hud writes a line like this a few times a second:
     #   2026-12-03 16:22:20.759 wine[3363:83125730] metal-HUD: 4011,498.00,1085.02,8.33,1.38,8.33,1.36,...
     # = number of the first frame listed, two memory sizes, then present interval and gpu time of the last ~96 frames.
     # the frame number counts presents. the intervals are what the display showed, so above the refresh rate they
     # say nothing about how fast the game renders. frames over time does (checked against unreal's own csv).
-    rows = []
-    for m in re.finditer(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+) .*metal-HUD: ([\d.,]+)", text, re.M):
-        when = datetime.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S.%f").timestamp()
-        fields = m.group(2).split(",")
-        rows.append((when, int(fields[0]), [float(x) for x in fields[4::2]]))
-    measured = [r for r in rows if begin <= r[0] <= end]
-    if len(measured) < 2:
-        return len(rows), None
-    rates = []
-    gpu = []
-    for (t0, n0, _), (t1, n1, times) in zip(measured, measured[1:]):
-        if t1 > t0 and n1 > n0:
-            rates.append((n1 - n0) / (t1 - t0))
-            # lines overlap, only the frames since the line before are new
-            gpu += times[-(n1 - n0):]
-    seconds = measured[-1][0] - measured[0][0]
-    count = measured[-1][1] - measured[0][1]
-    if not rates or not count:
-        return len(rows), None
-    gpu.sort()
-    return len(rows), {
-        "seconds": round(seconds, 1), "presented": count,
-        "fps": round(count / seconds, 1), "frame_ms": round(1000 * seconds / count, 2),
-        # the slowest stretch between two hud lines, about a third of a second
-        "fps_low": round(min(rates), 1),
-        "gpu_ms_p50": percentile(gpu, 0.5), "gpu_ms_p95": percentile(gpu, 0.95),
-    }
+    processes = {}
+    # a line without its line end, or with fields that are no numbers, was cut off or has two writers in it
+    for m in re.finditer(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+) (.*)metal-HUD: ([\d.,]+)\n", text, re.M):
+        fields = m.group(3).rstrip(",").split(",")
+        if len(fields) < 3:
+            continue
+        try:
+            when = datetime.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S.%f").timestamp()
+            row = (when, int(fields[0]), [float(x) for x in fields[4::2]])
+        except ValueError:
+            continue
+        pid = re.search(r"\[(\d+)", m.group(2))
+        processes.setdefault(pid and pid.group(1), []).append(row)
+    total = sum(len(rows) for rows in processes.values())
+    # every process counts its own frames. the game is the one that presented the most, a launcher can be another.
+    best = None
+    last = 0
+    for rows in processes.values():
+        measured = [r for r in rows if begin <= r[0] <= end]
+        rates = []
+        gpu = []
+        seconds = count = 0
+        for (t0, n0, _), (t1, n1, times) in zip(measured, measured[1:]):
+            if n1 < n0:
+                # the count started over, so how many frames came in between is not known
+                continue
+            seconds += t1 - t0
+            count += n1 - n0
+            if t1 > t0 and n1 > n0:
+                rates.append((n1 - n0) / (t1 - t0))
+                # lines overlap, only the frames since the line before are new
+                gpu += times[-(n1 - n0):]
+        if not rates or (best and count <= best["presented"]):
+            continue
+        gpu.sort()
+        last = measured[-1][0]
+        best = {
+            "seconds": round(seconds, 1), "presented": count,
+            "fps": round(count / seconds, 1), "frame_ms": round(1000 * seconds / count, 2),
+            # the slowest stretch between two hud lines, about a third of a second
+            "fps_low": round(min(rates), 1),
+            "gpu_ms_p50": percentile(gpu, 0.5, 2), "gpu_ms_p95": percentile(gpu, 0.95, 2),
+        }
+    return total, best, last
 
 
 def image_check(png):
@@ -95,8 +100,8 @@ def image_check(png):
             "grid": [round(sum(c) / len(c)) for c in cells]}
 
 
-log = read(cfg["log"])
-game_log = read(cfg["game_log"])
+log = read_log(cfg["log"])
+game_log = read_log(cfg["game_log"])
 begin = end = 0
 if watch["ready_at"] is not None:
     # measured is the second half of the time after the menus (or after the game was ready when it has none).
@@ -104,14 +109,14 @@ if watch["ready_at"] is not None:
     ready = watch["start"] + (watch["play_at"] or watch["ready_at"])
     end = watch["start"] + watch["end"]
     begin = ready + (end - ready) / 2
-hud_lines, frames = hud_frames(log, begin, end)
+hud_lines, frames, last_frame_at = hud_frames(log, begin, end)
 image = image_check(cfg["shot"])
 # the text in the captured picture: tells a menu from the game, and quotes an error box
 screen = [scrub(line)[:100] for line in watch["screen_text"]][:16]
 # what the game asked the system to open: a web page, a mail, a file. nothing was opened, see tools/lab-open-link.
 # kept only up to the first ? or #, what follows can carry ids and tokens of the store account.
 links = []
-for line in read(cfg["links"]).splitlines():
+for line in read_log(cfg["links"]).splitlines():
     place = re.split(r"[?#]", line.strip(), maxsplit=1)[0][:160]
     if place and place not in links:
         links.append(place)
@@ -133,7 +138,7 @@ elif cfg["expect"] and not re.search(cfg["expect"], game_log + "\n" + log):
     verdict = "fallback"
 elif image and image["blank"]:
     verdict = "blank"
-elif hud_lines and not frames:
+elif hud_lines and (not frames or end - last_frame_at > FROZEN_AFTER):
     # it presented frames earlier in the run and then stopped
     verdict = "frozen"
 else:
@@ -171,9 +176,7 @@ if verdict != "pass":
     result["log_tail"] = [l[:240] for l in log.splitlines()
                           if l.strip() and "metal-HUD" not in l and "try_map_free_area" not in l][-10:]
     result["game_log_tail"] = [l[:240] for l in game_log.splitlines() if l.strip()][-10:]
-with open(cfg["out"], "w") as f:
-    json.dump(result, f, indent=2)
-    f.write("\n")
+write_result(cfg["out"], result)
 note = cfg["title"]
 if frames:
     note += ", %(fps)s fps (low %(fps_low)s), gpu p50 %(gpu_ms_p50)s ms" % frames

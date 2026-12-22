@@ -5,9 +5,19 @@ import glob, json, os, subprocess, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 machine = sys.argv[1] if len(sys.argv) > 1 else subprocess.check_output(["sysctl", "-n", "hw.model"], text=True).strip()
 
+damaged = []
+
 
 def load(title):
-    return [json.load(open(f)) for f in sorted(glob.glob(os.path.join(root, "results", machine, title, "*.json")))]
+    found = []
+    for path in sorted(glob.glob(os.path.join(root, "results", machine, title, "*.json"))):
+        try:
+            with open(path, encoding="utf-8") as f:
+                found.append(json.load(f))
+        except ValueError as e:
+            damaged.append(path)
+            print("left out %s: %s" % (path, e), file=sys.stderr)
+    return found
 
 
 def table(header, rows):
@@ -46,11 +56,12 @@ for r in load("games"):
     games.setdefault(r["variant"].split("-")[0], []).append(r)
 rows = []
 for runs in games.values():
-    # dxmt is the reference: its pictures were right in every title checked by eye so far
-    reference = next((r for r in runs if r["variant"].endswith("-d3d11-dxmt")), runs[0])
+    # dxmt is the reference: its pictures were right in every title checked by eye so far.
+    # a run that did not pass has no picture to compare with, and then the column stays empty.
+    reference = next((r for r in runs if r["variant"].endswith("-d3d11-dxmt") and r["verdict"] == "pass"), None)
     for r in runs:
         f = r["frames"] or {}
-        a, b = (r["image"] or {}).get("grid"), (reference["image"] or {}).get("grid")
+        a, b = (r["image"] or {}).get("grid"), ((reference or {}).get("image") or {}).get("grid")
         picture = "reference" if r is reference else None
         # a failed run's capture is an error box or nothing, not the game's picture
         if picture is None and a and b and r["verdict"] != "fail":
@@ -62,3 +73,4 @@ for runs in games.values():
 table(["variant", "verdict", "wine, vulkan driver", "ready after s", "in game after s", "fps", "fps low", "gpu p50 ms",
        "picture"], rows)
 print("picture: brightness difference to the reference run, 0 to 255, averaged over an 8x4 grid of the screenshot.")
+sys.exit(1 if damaged else 0)

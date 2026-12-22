@@ -78,20 +78,27 @@ reg_import() {
 
 MACHINE=$(sysctl -n hw.model)
 OUT="$ROOT/results/$MACHINE/games"
-if [ -z "$mapc" ]; then
-    lab_wine_env "$tree" "$icd"
-fi
 # TAG=<word> goes into the result name, so a run that was changed with a knob does not replace the standard one
 case "${TAG:-}" in
     *[!A-Za-z0-9_]*) echo "TAG may only have letters, digits and _" >&2; exit 2 ;;
 esac
+PLAY=${PLAY:-$game_seconds}
+LIMIT=${LIMIT:-${game_limit:-120}}
+lab_number PLAY "$PLAY"
+lab_number LIMIT "$LIMIT"
+if [ -z "$mapc" ]; then
+    lab_wine_env "$tree" "$icd"
+fi
+# the whole path without links: the runner changes folders, and lsof shows open files by their real path
+mkdir -p "$GAMES_DIR"
+GAMES_DIR=$(CDPATH= cd -- "$GAMES_DIR" && pwd -P)
 NAME="$VARIANT$RESULT_TAG${TAG:++$TAG}"
 RUN="$GAMES_DIR/run/$NAME"
 LOG="$OUT/$NAME.log"
 mkdir -p "$OUT"
 rm -rf "$RUN"
 mkdir -p "$RUN"
-if [ "$ROOT/tools/macwin.m" -nt "$MACWIN" ]; then
+if [ ! -x "$MACWIN" ] || [ "$ROOT/tools/macwin.m" -nt "$MACWIN" ]; then
     mkdir -p "$ROOT/cache/tools"
     clang -fobjc-arc -O1 -framework Cocoa -framework Vision -o "$MACWIN" "$ROOT/tools/macwin.m"
 fi
@@ -111,11 +118,18 @@ info = json.loads(text)
 open(os.path.join(run, "game.txt"), "w").write(info["game_directory"] + "\n" + info["game_executable"] + "\n")
 args = info["game_parameters"] + info["egl_parameters"] + info["user_parameters"]
 open(os.path.join(run, "args.txt"), "w").write("".join(a + "\n" for a in args))
-# only args.txt keeps the sign-in code, and only until the game has it
+# only args.txt has the sign-in code now, and only until the shell has read it
 open(os.path.join(run, "epic.json"), "w").write(re.sub(r'(-AUTH_PASSWORD=)[^"\s]*', r"\1", text))
 EOF
 src=$(sed -n 1p "$RUN/game.txt")
 exe=${game_exe:-$(sed -n 2p "$RUN/game.txt")}
+set --
+while IFS= read -r arg; do
+    set -- "$@" "$arg"
+done < "$RUN/args.txt"
+# the file stays with the run, the sign-in code does not
+sed 's/^-AUTH_PASSWORD=.*/-AUTH_PASSWORD=/' "$RUN/args.txt" > "$RUN/args.new"
+mv "$RUN/args.new" "$RUN/args.txt"
 
 if [ -n "$mapc" ]; then
     # mapc looks at the game's files before it picks an engine
@@ -169,6 +183,12 @@ fi
 if [ -n "$game_online" ]; then
     notes="${notes:+$notes; }started online, signed in with the store account"
 fi
+# a run that is broken off takes the game along, and does not leave a sign-in behind in its prefix
+pid=
+trap 'trap "" INT TERM HUP
+    lab_stop "$pid"
+    if [ -n "$game_online" ]; then rm -rf "$RUN/prefix" "$RUN/signin.reg"; fi
+    exit 130' INT TERM HUP
 # a game that was signed in once keeps what it needs for its next start in the windows credential store,
 # and a run's prefix is a fresh copy. so the store is saved after an online run and put back before the next.
 # the file is as good as a login for that game. it stays in cache/, which is not committed.
@@ -192,10 +212,6 @@ if [ -n "${SIGNIN:-}" ]; then
     notes="${notes:+$notes; }epic's sign-in page was let through to the browser"
 fi
 
-set --
-while IFS= read -r arg; do
-    set -- "$@" "$arg"
-done < "$RUN/args.txt"
 # apple's metal hud logs every presented frame to stderr, which gives frame counts on any path that ends in metal
 export MTL_HUD_ENABLED=1 MTL_HUD_LOG_ENABLED=1
 cd "$exedir"
@@ -227,13 +243,10 @@ else
     "$WINEROOT/bin/wine" "$@" $game_args > "$LOG" 2>&1 &
     pid=$!
 fi
-# the game has its sign-in code now, and a code works once
-sed -i '' -e 's/^-AUTH_PASSWORD=.*/-AUTH_PASSWORD=/' "$RUN/args.txt"
 # KEYS replaces the recipe's key presses and MENU its menu steps, KEYS= and MENU= send none.
 # a recipe whose game takes long to show a window says so with game_limit.
 python3 "$HERE/watch.py" "pid=$pid" "macwin=$MACWIN" "stack=$STACK" "run=$RUN" "log=$watchlog" \
-    "play=${PLAY:-$game_seconds}" "limit=${LIMIT:-${game_limit:-120}}" "menu=${MENU-$game_menu}" \
-    "keys=${KEYS-$game_keys}" || true
+    "play=$PLAY" "limit=$LIMIT" "menu=${MENU-$game_menu}" "keys=${KEYS-$game_keys}" || true
 if [ -n "$game_online" ]; then
     # the export fails when the game stored nothing. a file from an earlier run then stays as it is.
     if "$WINEROOT/bin/wine" reg export 'HKCU\Software\Wine\Credential Manager' "Z:$RUN/signin.reg" /y \
@@ -248,10 +261,10 @@ if [ -n "$game_online" ]; then
     fi
     rm -f "$RUN/signin.reg"
 fi
-"$WINEROOT/bin/wineserver" -k || true
-kill "$pid" 2> /dev/null || true
+lab_stop "$pid"
 code=0
 wait "$pid" || code=$?
+trap - INT TERM HUP
 "$WINEROOT/bin/wineserver" -w || true
 if [ "$watchlog" != "$LOG" ]; then
     cp "$watchlog" "$LOG"
@@ -266,6 +279,11 @@ for p in $(ps -Ao pid=,comm= | grep -E '[A-Z]:\\|\.exe$|wine' | awk '{print $1}'
 done
 if [ "$left" -gt 0 ]; then
     notes="${notes:+$notes; }$left wine processes outlived the wine server and were stopped"
+fi
+if [ ! -f "$RUN/watch.json" ]; then
+    # python said why above. there is nothing to report on, and an earlier result of this run stays as it is.
+    echo "no result: the watcher stopped early. the game's log is $LOG" >&2
+    exit 1
 fi
 
 rm -f "$OUT/$NAME.jpg" "$OUT/$NAME.game.log"

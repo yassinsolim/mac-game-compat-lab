@@ -63,9 +63,15 @@ python3 tools/summary.py
 
 Each run writes `results/<mac model>/<title>/<variant>.json`. Unreal runs also save one screenshot taken by the engine. Raw logs stay local (they are git-ignored because they carry user paths).
 
-Knobs: `LIMIT` (seconds before a run is killed), `KK` (KosmicKrisp build: `20261102`, `20261128`, `20261128_1`, `lab`, or a name given to a build of your own, see below), `FRAMES` (Unreal capture length), `WINEDEBUG`, `TZ` (the time zone Wine sees, UTC unless set, see blocker 14). A run on a non-default KosmicKrisp build gets `+kk-<build>` added to its result name.
+Knobs: `LIMIT` (seconds before a run is killed), `KK` (KosmicKrisp build: `20261102`, `20261128`, `20261128_1`, `lab`, or a name given to a build of your own, see below), `FRAMES` (Unreal capture length), `WINEDEBUG`, `TZ` (the time zone Wine sees, UTC unless set, see blocker 14). `LIMIT` and `FRAMES` have to be whole numbers. A run on a non-default KosmicKrisp build gets `+kk-<build>` added to its result name.
 
 Wine prefixes live in `cache/prefixes`. The runner replaces Wine's links to the real Desktop, Documents and so on with empty folders, so test titles cannot write into the home folder. The game runner starts nothing in a prefix that still has such a link.
+
+The scripts have tests that run without a Mac, for example on Linux: Wine, the games and the macOS tools are replaced with stand-ins. They need `bash`, `unzip`, `shasum` and Python 3, plus `git` and `zstd` for a few that are skipped otherwise. They cover the shell helpers, the runners, the watcher, the reports and the shape of the committed results. What a graphics path does, only a run on a Mac shows.
+
+```sh
+sh tests/run.sh
+```
 
 ### The patched KosmicKrisp
 
@@ -115,9 +121,9 @@ Frame counts come from Apple's Metal performance HUD, which can log every presen
 
 The runner needs the Screen Recording and Accessibility permissions for the terminal it is started from (window capture, key presses). macOS asks again from time to time whether that app may keep capturing the screen: an alert that comes to the front in the middle of a run and stays until someone answers it. Game windows open on the desktop while it runs, and they have to be on the desktop that is showing: with another app in full screen a game gets no frames on screen and takes no keys. The runner ends such a run after ten seconds (state `hidden`).
 
-Verdicts: `pass` (the window stayed up and frames kept coming), `fallback` (the game runs, but not on the renderer the path asked for), `blank` (frames arrive, the picture is one flat colour), `frozen` (frames stopped), `fail` (no window, an error box or Wine's crash dialog, the game went away, its window was hidden, or it never got through its menus; the capture then shows what was on screen, and the result lists what the translation layers complained about and which text the run was waiting for). As with Unreal, a pass does not say the picture is right. Each result keeps a coarse brightness grid of its capture, and `tools/summary.py` compares it with the DXMT run of the same game. That number catches a missing level, not a missing character: look at the screenshots.
+Verdicts: `pass` (the window stayed up and frames kept coming), `fallback` (the game runs, but not on the renderer the path asked for), `blank` (frames arrive, the picture is one flat colour), `frozen` (frames stopped: the HUD logged none in the last five seconds or more), `fail` (no window, an error box or Wine's crash dialog, the game went away, its window was hidden, or it never got through its menus; the capture then shows what was on screen, and the result lists what the translation layers complained about and which text the run was waiting for). As with Unreal, a pass does not say the picture is right. Each result keeps a coarse brightness grid of its capture, and `tools/summary.py` compares it with the DXMT run of the same game, if that one passed. That number catches a missing level, not a missing character: look at the screenshots.
 
-Knobs: `PLAY` (seconds to run once the game draws and its menus are done), `LIMIT` (seconds to wait for a window, and for each menu step), `KEYS` (replaces the recipe's key presses, for example `KEYS="14:enter 26:right:15000"`), `MENU` (replaces its menu steps), `TAG` (a word added to the result name, so a changed run does not replace the standard result), `DESKTOP=1` (keeps the game inside a 1280x720 Wine desktop window, so one that insists on full screen cannot take the display; for a first look at a game, not for measuring), `SIGNIN=1` (see above), and `KK` as above. Each run leaves its clones in `~/Games/mac-game-compat-lab/run`, which can be deleted at any time.
+Knobs: `PLAY` (seconds to run once the game draws and its menus are done), `LIMIT` (seconds to wait for a window, and for each menu step), `KEYS` (replaces the recipe's key presses, for example `KEYS="14:enter 26:right:15000"`), `MENU` (replaces its menu steps), `TAG` (a word added to the result name, so a changed run does not replace the standard result), `DESKTOP=1` (keeps the game inside a 1280x720 Wine desktop window, so one that insists on full screen cannot take the display; for a first look at a game, not for measuring), `SIGNIN=1` (see above), and `KK` as above. `PLAY` and `LIMIT` have to be whole numbers. Each run leaves its clones in `~/Games/mac-game-compat-lab/run`, which can be deleted at any time.
 
 Downloaded and without a recipe so far: Torchlight II (OGRE). Metro 2033 Redux has a recipe, but the game does not get into its menu yet, see the results.
 
@@ -141,7 +147,7 @@ Native Metal passes as the control. A pass here means the renderer came up on th
 
 ### unreal-blocks
 
-1280x720 windowed, Sikarugir Wine. Frame times come from the engine's own CSV profiler, second half of 1200 frames. "pass" in a result file only means the engine rendered all of them. Whether the picture is right is judged from the screenshot.
+1280x720 windowed, Sikarugir Wine. Frame times come from the engine's own CSV profiler, second half of 1200 frames. "pass" in a result file only means the engine rendered all of them. "partial" means it recorded fewer than it was asked for, because the time limit came first or the game went away without a fatal error in its log. Whether the picture is right is judged from the screenshot.
 
 | Path | Unreal 4.27.2 | Unreal 5.8.2 |
 |---|---|---|

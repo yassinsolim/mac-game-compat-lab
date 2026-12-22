@@ -10,14 +10,27 @@ limit = float(cfg["limit"])
 # menu steps, one "text on the screen=key" per line, in this order: when the text shows, the key is pressed.
 # a step without a key ("text=") only waits for the text to come and go, for a loading screen or an intro.
 menu = [line.rsplit("=", 1) for line in cfg["menu"].splitlines() if line.strip()]
+for step in menu:
+    if len(step) != 2:
+        sys.exit('MENU has a line without "=": %s' % step[0])
 # "15:enter 28:right:6000" = seconds after the menu steps (or after the game began to draw steadily), key,
 # optional hold time in ms
-keys = [k.split(":") for k in cfg["keys"].split()]
-keys = sorted((float(k[0]), k[1], k[2] if len(k) > 2 else "80") for k in keys)
+keys = []
+for k in cfg["keys"].split():
+    m = re.match(r"(\d+(?:\.\d+)?):(\w+)(?::(\d+))?$", k)
+    if not m:
+        sys.exit("KEYS has an entry that is not seconds:key or seconds:key:ms: %s" % k)
+    keys.append((float(m.group(1)), m.group(2), m.group(3) or "80"))
+keys.sort()
 
 
 def macwin(*args):
     return subprocess.run([cfg["macwin"], *args], capture_output=True, text=True).stdout
+
+
+def json_lines(text):
+    # not splitlines: a window title can have other characters in it that python takes for line ends
+    return [json.loads(line) for line in text.split("\n") if line.strip()]
 
 
 run_folder = os.path.realpath(run) + "/"
@@ -37,7 +50,7 @@ def in_this_run(pid):
 
 def windows():
     # the ones without a title are wine's own helper windows
-    found = [json.loads(line) for line in macwin("list", cfg["stack"]).splitlines()]
+    found = json_lines(macwin("list", cfg["stack"]))
     return [w for w in found if w["title"] and in_this_run(w["pid"])]
 
 
@@ -62,8 +75,7 @@ def screen_text(png, game):
     # the lines of text in a capture, top to bottom. for a game window without the title bar and without
     # the metal hud, which sits in the top right corner.
     lines = []
-    for line in macwin("text", png).splitlines():
-        t = json.loads(line)
+    for t in json_lines(macwin("text", png)):
         if game and (t["y"] < 0.04 or (t["x"] > 0.72 and t["y"] < 0.40)):
             continue
         lines.append(t["text"])
@@ -91,10 +103,9 @@ def app_name(app_pid):
 log = open(cfg["log"], errors="replace")
 
 
-def frame_number():
-    # number of the newest frame in the metal hud lines written since the last call, None if there is no new line
-    numbers = re.findall(r"metal-HUD: (\d+),", log.read())
-    return int(numbers[-1]) if numbers else None
+def frame_numbers():
+    # per process, the number of the newest frame in the metal hud lines written since the last call
+    return {p: int(n) for p, n in re.findall(r"(?:\[(\d+)[^\]\n]*\] )?metal-HUD: (\d+),", log.read())}
 
 
 start = time.time()
@@ -112,7 +123,7 @@ looked_at = 0
 pressed_at = None
 gone = 0
 hud = False
-frame = 0
+frames = {}       # per process: the newest frame number
 progress = []     # per loop turn: did the frame number move
 small_at = None
 missing = 0
@@ -129,14 +140,15 @@ while state is None:
     wins = windows()
     for w in wins:
         seen.setdefault((w["title"], w["w"], w["h"]), round(now, 1))
-    newest = frame_number()
-    hud = hud or newest is not None
-    progress.append(newest is not None and newest > frame)
+    newest = frame_numbers()
+    hud = hud or bool(newest)
+    # per process: a game counts from zero again after its launcher has drawn thousands of frames
+    progress.append(any(n != frames.get(p) for p, n in newest.items()))
+    frames.update(newest)
     if len(progress) % 10 == 0:
         level = thermal_pressure()
         if level is not None:
             thermal = max(thermal or 0, level)
-    frame = max(frame, newest or 0)
     games = [w for w in wins if is_game(w)]
     if games:
         main = max(games, key=lambda w: w["w"] * w["h"])
@@ -225,6 +237,8 @@ while state is None:
         small_at = small_at or now
         if now - small_at >= 20:
             state = "dialog"
+    if games or not wins:
+        small_at = None
     if state is None and main_at is None and now >= limit:
         state = "no-window"
     # a launcher exe may exit before the game it started has a window, so give it a few seconds
