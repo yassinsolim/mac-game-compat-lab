@@ -6,6 +6,37 @@ KK="${KK:-20261102}"
 KK_DIR="$STACK/kosmickrisp-$KK-x86_64"
 # added to result file names when a run does not use the default driver
 RESULT_TAG=
+# set by lab_wine_env and lab_mapc_env. empty in a run without wine, or without mapc.
+WINEROOT=
+MAPC_ENGINE=
+
+lab_number() {
+    # lab_number <name> <value>: whole numbers only. the shell's -ge fails on anything else, and a time limit
+    # whose check fails never ends a run.
+    case "$2" in
+        "" | *[!0-9]*) echo "$1 has to be a whole number, not \"$2\"" >&2; exit 2 ;;
+    esac
+}
+
+lab_gone() {
+    # lab_gone <pid>: wait up to five seconds for a process to end
+    for i in 1 2 3 4 5; do
+        kill -0 "$1" 2> /dev/null || return 0
+        sleep 1
+    done
+    ! kill -0 "$1" 2> /dev/null
+}
+
+lab_stop() {
+    # lab_stop <pid>: end what a runner started. the wine server takes all programs of its prefix along.
+    # the signals are for a process that is not wine, or that does not go: waiting for it would never end.
+    if [ -n "$WINEROOT" ]; then
+        "$WINEROOT/bin/wineserver" -k || true
+        lab_gone "$1" && return 0
+    fi
+    kill "$1" 2> /dev/null || true
+    lab_gone "$1" || kill -9 "$1" 2> /dev/null || true
+}
 
 lab_wine_env() {
     # lab_wine_env <wine tree> <vulkan driver: moltenvk, kosmickrisp or empty>
@@ -46,6 +77,11 @@ lab_wine_env() {
                 export DYLD_INSERT_LIBRARIES="$STACK/shims/kk-minlod.dylib"
             fi ;;
     esac
+    # wine starts without the driver too, and the result would then blame a driver that was never there
+    if [ -n "$2" ] && [ ! -f "$VK_DRIVER_FILES" ]; then
+        echo "no vulkan driver at $VK_DRIVER_FILES. is the stack fetched, or KK misspelled?" >&2
+        return 1
+    fi
 }
 
 lab_mapc_env() {
@@ -82,6 +118,7 @@ lab_mapc_env() {
 }
 
 lab_mapc_wineboot() {
+    # lab_mapc_wineboot <new prefix>
     # what BottleManager.ensure does in mapc's source: wineboot under the environment mapc gives wine
     (
         while IFS= read -r line; do
@@ -92,7 +129,7 @@ lab_mapc_wineboot() {
         done << EOF
 $(MACADE_HOME="$MAPC_HOME" "$MAPC" env --bottle epic --engine "$MAPC_ENGINE")
 EOF
-        export WINEPREFIX="$ROOT/cache/prefixes/$WINE_TREE"
+        export WINEPREFIX="$1"
         "$WINEROOT/bin/wine" wineboot --init
         "$WINEROOT/bin/wine" reg add 'HKCU\Software\Wine\Mac Driver' /v LeftCommandIsCtrl /d y /f
     )
@@ -104,13 +141,25 @@ lab_wine_prefix() {
         echo "creating prefix $WINEPREFIX"
         # wine does not create missing parent directories
         mkdir -p "$ROOT/cache/prefixes"
-        # a failed wineboot is not fatal here. the run after it fails too and gets recorded.
-        if [ -n "${MAPC_ENGINE:-}" ]; then
-            lab_mapc_wineboot > "$1" 2>&1 || echo "wineboot failed, see $1"
+        # made under another name first. a prefix whose creation failed or was stopped halfway would
+        # otherwise look finished to every later run.
+        prefix=$WINEPREFIX
+        WINEPREFIX="$prefix.new"
+        rm -rf "$WINEPREFIX"
+        # what counts is whether there is a registry afterwards, not the exit code
+        if [ -n "$MAPC_ENGINE" ]; then
+            lab_mapc_wineboot "$WINEPREFIX" > "$1" 2>&1 || echo "wineboot failed, see $1"
         else
             "$WINEROOT/bin/wine" wineboot -i > "$1" 2>&1 || echo "wineboot failed, see $1"
         fi
         "$WINEROOT/bin/wineserver" -w || true
+        WINEPREFIX=$prefix
+        if [ ! -f "$prefix.new/user.reg" ]; then
+            rm -rf "$prefix.new"
+            echo "wineboot made no prefix, see $1. not starting anything." >&2
+            return 1
+        fi
+        mv "$prefix.new" "$prefix"
     fi
     # wine links these to the real home folders. keep test titles out of them.
     # every user folder is looked at: the windows user has the mac user's name in most builds, and is called
