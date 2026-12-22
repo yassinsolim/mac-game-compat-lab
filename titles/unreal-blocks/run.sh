@@ -46,6 +46,9 @@ case "${VARIANT#ue?-}" in
         overrides="d3d12,d3d12core=n,b" ;;
     *) echo "unknown variant $VARIANT. try: run.sh list" >&2; exit 2 ;;
 esac
+LIMIT=${LIMIT:-240}
+lab_number LIMIT "$LIMIT"
+lab_number FRAMES "$FRAMES"
 
 MACHINE=$(sysctl -n hw.model)
 OUT="$ROOT/results/$MACHINE/unreal-blocks"
@@ -77,17 +80,18 @@ cd "$BIN"
 pid=$!
 waited=0
 state=done
+trap 'trap "" INT TERM HUP; lab_stop "$pid"; exit 130' INT TERM HUP
 while kill -0 "$pid" 2>/dev/null; do
-    # 4.27 ignores -csvExitOnCompletion, so stop the game once the capture is on disk
-    if grep -a -q "CSV finalize time" "$RUN/ue.log" 2>/dev/null; then
+    # 4.27 ignores -csvExitOnCompletion, so stop the game once the capture is on disk.
+    # without its zero bytes a utf-16 log can be searched like any other.
+    if [ -f "$RUN/ue.log" ] && LC_ALL=C tr -d '\000' < "$RUN/ue.log" | grep -a -q "CSV finalize time"; then
         sleep 2
-        "$WINEROOT/bin/wineserver" -k || true
+        lab_stop "$pid"
         break
     fi
-    if [ "$waited" -ge "${LIMIT:-240}" ]; then
+    if [ "$waited" -ge "$LIMIT" ]; then
         state=timeout
-        "$WINEROOT/bin/wineserver" -k || true
-        kill "$pid" 2>/dev/null || true
+        lab_stop "$pid"
         break
     fi
     sleep 1
@@ -95,7 +99,9 @@ while kill -0 "$pid" 2>/dev/null; do
 done
 code=0
 wait "$pid" || code=$?
+trap - INT TERM HUP
 "$WINEROOT/bin/wineserver" -w || true
+rm -f "$OUT/$NAME.ue.log"
 if [ -f "$RUN/ue.log" ]; then
     cp "$RUN/ue.log" "$OUT/$NAME.ue.log"
 fi
@@ -107,4 +113,4 @@ if [ -n "$shot" ]; then
 fi
 
 python3 "$ROOT/titles/unreal-blocks/report.py" "$NAME" "$rhi" "$state" "$code" "$waited" "$WINE_TREE" "$VULKAN_DRIVER" \
-    "$LOG" "$RUN/ue.log" "$csv" "$OUT/$NAME.json"
+    "$LOG" "$RUN/ue.log" "$csv" "$FRAMES" "$OUT/$NAME.json"

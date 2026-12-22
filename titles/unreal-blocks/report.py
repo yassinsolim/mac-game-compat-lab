@@ -1,29 +1,17 @@
 # turn one unreal run into a result json. called by run.sh.
-import csv, json, os, re, sys
+import csv, math, os, re, sys
 
-variant, want, state, code, seconds, wine, vulkan, wine_log, ue_log, csv_path, out = sys.argv[1:]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "lib"))
+from results import percentile, read_log, write_result
 
-
-def read(path):
-    if not path or not os.path.isfile(path):
-        return ""
-    data = open(path, "rb").read()
-    # unreal writes utf-16 when the log has non-ascii text
-    if data[:2] in (b"\xff\xfe", b"\xfe\xff"):
-        return data.decode("utf-16", errors="replace")
-    return data.decode("utf-8", errors="replace")
+variant, want, state, code, seconds, wine, vulkan, wine_log, ue_log, csv_path, asked, out = sys.argv[1:]
 
 
 def first(pattern, text):
     m = re.search(pattern, text, re.M)
     return m.group(1).strip() if m else None
 
-
-def percentile(values, p):
-    return round(values[min(len(values) - 1, int(len(values) * p))], 3)
-
-
-log = read(ue_log)
+log = read_log(ue_log)
 engine = first(r"LogInit: Engine Version: (\S+)", log)
 # the rhi the engine really brought up, which can differ from the one asked for
 rhi = first(r"Log(D3D11|D3D12|Vulkan)RHI: ", log)
@@ -51,11 +39,14 @@ rows = []
 if csv_path and os.path.isfile(csv_path):
     # unreal 5 writes metadata rows far longer than the default field limit
     csv.field_size_limit(1 << 30)
-    rows = list(csv.reader(open(csv_path, errors="replace")))
-if rows:
-    # unreal 5 adds columns while it captures and repeats the full header at the end,
-    # so rows differ in length. the columns wanted here keep their place.
-    header = [r for r in rows if "FrameTime" in r][-1]
+    with open(csv_path, errors="replace") as f:
+        # a file that was cut off can end in zero bytes, which older python versions refuse to read
+        rows = list(csv.reader(line.replace("\0", "") for line in f))
+# unreal 5 adds columns while it captures and repeats the full header at the end,
+# so rows differ in length. the columns wanted here keep their place.
+headers = [r for r in rows if "FrameTime" in r]
+if headers:
+    header = headers[-1]
     wanted = [c for c in ("FrameTime", "GameThreadTime", "RenderThreadTime", "GPUTime", "RHIThreadTime") if c in header]
     cols = [header.index(c) for c in wanted]
     data = {c: [] for c in wanted}
@@ -66,6 +57,8 @@ if rows:
             values = [float(row[i]) for i in cols]
         except ValueError:
             continue
+        if not all(math.isfinite(v) for v in values):
+            continue
         for c, v in zip(wanted, values):
             data[c].append(v)
     count = len(data.get("FrameTime", []))
@@ -74,18 +67,18 @@ if rows:
         frames = {"recorded": count, "measured": count - count // 2}
         for c in wanted:
             tail = sorted(data[c][count // 2:])
-            frames[c + "_p50_ms"] = percentile(tail, 0.5)
-            frames[c + "_p95_ms"] = percentile(tail, 0.95)
+            frames[c + "_p50_ms"] = percentile(tail, 0.5, 3)
+            frames[c + "_p95_ms"] = percentile(tail, 0.95, 3)
             frames[c + "_max_ms"] = round(tail[-1], 3)
 
-if frames and state != "timeout":
+if frames and frames["recorded"] >= int(asked):
     verdict = "pass"
-elif frames:
-    # it renders, but the capture did not finish inside the time limit
-    verdict = "partial"
 elif fatal:
     # a fatal error can leave the process hanging until the runner kills it
     verdict = "fail"
+elif frames:
+    # it renders, but the capture did not finish: the time limit came first, or the game went away
+    verdict = "partial"
 elif state == "timeout":
     verdict = "timeout"
 else:
@@ -99,11 +92,9 @@ result = {
 if verdict != "pass":
     result["last_frame"] = last_frame
     result["fatal"] = fatal[:6]
-    result["ue_log_tail"] = [l[:240] for l in log.splitlines() if l.strip()][-10:]
-    result["wine_log_tail"] = [l[:240] for l in read(wine_log).splitlines() if l.strip() and "try_map_free_area" not in l][-8:]
-with open(out, "w") as f:
-    json.dump(result, f, indent=2)
-    f.write("\n")
+    result["ue_log_tail"] = [l[:240] for l in lines if l.strip()][-10:]
+    result["wine_log_tail"] = [l[:240] for l in read_log(wine_log).splitlines() if l.strip() and "try_map_free_area" not in l][-8:]
+write_result(out, result)
 note = ""
 if frames:
     note = "frame p50 %.3f ms p95 %.3f ms" % (frames["FrameTime_p50_ms"], frames["FrameTime_p95_ms"])
