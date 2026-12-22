@@ -60,7 +60,7 @@ unpack kosmickrisp-20261102-x86_64.zip kosmickrisp-20261102-x86_64
 
 # shim that lets the 20261128 build run on macos 26, see the comment in the source
 mkdir -p "$STACK/shims"
-if [ "$ROOT/stack/shims/kk-minlod.c" -nt "$STACK/shims/kk-minlod.dylib" ]; then
+if [ ! -f "$STACK/shims/kk-minlod.dylib" ] || [ "$ROOT/stack/shims/kk-minlod.c" -nt "$STACK/shims/kk-minlod.dylib" ]; then
     clang -arch x86_64 -arch arm64 -mmacosx-version-min=14.0 -O1 -dynamiclib -framework Metal -lobjc \
         -o "$STACK/shims/kk-minlod.dylib" "$ROOT/stack/shims/kk-minlod.c"
 fi
