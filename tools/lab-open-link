@@ -5,7 +5,11 @@
 # lab_wine_prefix in lib/wine-env.sh makes this script the only "browser" a prefix knows.
 # nothing is opened. the link is written down in the prefix, and the game runner puts it into the result.
 if [ -n "${WINEPREFIX:-}" ] && [ -d "$WINEPREFIX" ]; then
-    printf '%s\n' "$@" >> "$WINEPREFIX/lab-links.txt"
+    # one line per link. a line break inside a link would make its second half look like a link of its own,
+    # and the runner, which cuts the query off a link, would then put that half into the result.
+    for link; do
+        printf '%s\n' "$(printf '%s' "$link" | LC_ALL=C tr -d '[:cntrl:]')"
+    done >> "$WINEPREFIX/lab-links.txt"
 fi
 # one exception: a game run started with SIGNIN=1 names the page that may go through to the mac's browser.
 # the page itself or the page with a query, nothing that only starts the same way.
