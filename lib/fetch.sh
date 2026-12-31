@@ -12,7 +12,9 @@ get() {
     fi
     got=$(shasum -a 256 "$f" | cut -d' ' -f1)
     if [ "$got" != "$1" ]; then
-        echo "hash mismatch for $f: got $got, want $1" >&2
+        # out of the way, so the next try downloads it again
+        mv "$f" "$f.bad"
+        echo "hash mismatch for $f: got $got, want $1. kept as ${f##*/}.bad, run this again to download it again" >&2
         exit 1
     fi
 }
@@ -23,11 +25,15 @@ unpack() {
     if [ -d "$d" ]; then
         return 0
     fi
-    rm -rf "$d.tmp"
+    rm -rf "$d.tmp" "$d.tmp.tar"
     mkdir -p "$d.tmp"
     case "$1" in
         *.zip) unzip -q "$DL/$1" -d "$d.tmp" ;;
-        *.tar.zst) zstd -dc "$DL/$1" | tar -xf - -C "$d.tmp" ;;
+        *.tar.zst)
+            # not through a pipe: the shell would only see tar's exit code and take a damaged archive for a good one
+            zstd -dc "$DL/$1" > "$d.tmp.tar"
+            tar -xf "$d.tmp.tar" -C "$d.tmp"
+            rm "$d.tmp.tar" ;;
         *) tar -xf "$DL/$1" -C "$d.tmp" ;;
     esac
     mv "$d.tmp" "$d"

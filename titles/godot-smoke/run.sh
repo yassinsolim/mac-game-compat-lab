@@ -64,6 +64,8 @@ case "${VARIANT%-mshlsl}" in
     sikarugir-opengl) driver=opengl3; method=gl_compatibility; WINE_TREE=$SIKARUGIR_TREE ;;
     *) echo "unknown variant $VARIANT. try: run.sh list" >&2; exit 2 ;;
 esac
+LIMIT=${LIMIT:-120}
+lab_number LIMIT "$LIMIT"
 
 MACHINE=$(sysctl -n hw.model)
 OUT="$ROOT/results/$MACHINE/godot-smoke"
@@ -103,13 +105,11 @@ cd "$RUN/project"
 pid=$!
 waited=0
 state=done
+trap 'trap "" INT TERM HUP; lab_stop "$pid"; exit 130' INT TERM HUP
 while kill -0 "$pid" 2>/dev/null; do
-    if [ "$waited" -ge "${LIMIT:-120}" ]; then
+    if [ "$waited" -ge "$LIMIT" ]; then
         state=timeout
-        if [ -n "${WINEPREFIX:-}" ]; then
-            "$WINEROOT/bin/wineserver" -k || true
-        fi
-        kill "$pid" 2>/dev/null || true
+        lab_stop "$pid"
         break
     fi
     sleep 1
@@ -117,38 +117,11 @@ while kill -0 "$pid" 2>/dev/null; do
 done
 code=0
 wait "$pid" || code=$?
+trap - INT TERM HUP
 # a windows gui exe does not always reach the terminal, so fall back to godot's own log
-if ! grep -q SMOKE_ "$LOG" && [ -f "$RUN/godot.log" ]; then
+if ! grep -a -q '^SMOKE_DONE ' "$LOG" && [ -f "$RUN/godot.log" ]; then
     cat "$RUN/godot.log" >> "$LOG"
 fi
 
-python3 - "$NAME" "$driver" "$state" "$code" "$LOG" "$OUT/$NAME.json" "$WINE_TREE" "$VULKAN_DRIVER" << 'EOF'
-import json, sys
-
-variant, want, state, code, log, out, wine, vulkan = sys.argv[1:]
-probe = None
-tail = []
-for line in open(log, errors="replace"):
-    line = line.rstrip()
-    if line.startswith("SMOKE_DONE "):
-        probe = json.loads(line[len("SMOKE_DONE "):])
-    elif line:
-        tail.append(line)
-if state == "timeout":
-    verdict = "timeout"
-elif probe is None:
-    verdict = "fail"
-elif probe["driver"] != want:
-    verdict = "fallback"
-else:
-    verdict = "pass"
-result = {"variant": variant, "verdict": verdict, "exit": int(code), "wine": wine, "vulkan_driver": vulkan,
-          "requested_driver": want, "probe": probe}
-if verdict != "pass":
-    result["log_tail"] = tail[-12:]
-with open(out, "w") as f:
-    json.dump(result, f, indent=2)
-    f.write("\n")
-note = "" if probe is None else "p50 %.3f ms, %s, %s" % (probe["p50_ms"], probe["adapter"], probe["api_version"])
-print(variant, verdict, note)
-EOF
+python3 "$ROOT/titles/godot-smoke/report.py" "$NAME" "$driver" "$state" "$code" "$LOG" "$OUT/$NAME.json" \
+    "$WINE_TREE" "$VULKAN_DRIVER"

@@ -31,6 +31,8 @@ export MACOSX_DEPLOYMENT_TARGET=26.0
 mkdir -p "$BUILD"
 if [ ! -x "$BUILD/venv/bin/python" ]; then
     python3 -m venv "$BUILD/venv"
+fi
+if ! "$BUILD/venv/bin/python" -c 'import mako, packaging, yaml' 2> /dev/null; then
     "$BUILD/venv/bin/pip" install --quiet --disable-pip-version-check mako packaging pyyaml
 fi
 # mesa's build scripts run under the first python3 on PATH
@@ -40,6 +42,9 @@ if [ -z "${KK_TREE:-}" ] && [ ! -d "$MESA/.git" ]; then
     mkdir -p "$MESA"
     git -C "$MESA" init -q
     git -C "$MESA" remote add origin https://github.com/Sikarugir-App/mesa-mirror.git
+fi
+# asked for by commit and not by folder: a download that failed leaves the folder behind
+if [ -z "${KK_TREE:-}" ] && ! git -C "$MESA" cat-file -e "$MESA_COMMIT^{commit}" 2> /dev/null; then
     git -C "$MESA" fetch --quiet --depth 1 origin "$MESA_COMMIT"
     git -C "$MESA" checkout --quiet FETCH_HEAD
 fi
@@ -48,11 +53,15 @@ if [ -n "${KK_TREE:-}" ]; then
     MESA_COMMIT=$(git -C "$MESA" rev-parse HEAD)
 elif [ -z "${KEEP_TREE:-}" ]; then
     # a throwaway branch: the pinned commit plus the lab's patches. other branches are left alone.
-    git -C "$MESA" checkout --quiet --force -B lab-build "$MESA_COMMIT"
+    # git may refuse to work on patches when it does not know who is doing it, so it is told a name
+    lab_git() { git -C "$MESA" -c user.name=lab -c user.email=lab@localhost "$@"; }
+    # a patch that did not apply last time leaves git in the middle of it
+    lab_git am --quit 2> /dev/null || true
+    lab_git checkout --quiet --force -B lab-build "$MESA_COMMIT"
     for p in "$HERE"/patches/*.patch; do
         [ -f "$p" ] || continue
         echo "applying ${p##*/}"
-        git -C "$MESA" am --quiet "$p"
+        lab_git am --quiet "$p"
     done
 fi
 
